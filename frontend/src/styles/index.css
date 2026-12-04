@@ -2052,3 +2052,74 @@ form .form-grid + .button {
   font-size: 12px;
   text-align: center;
 }
+
+/* Loading spinner shown beside every loading message. */
+.spinner {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-inline-end: 7px;
+  color: var(--action);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sidebar: smooth curved edges and softer item pills. */
+.sidebar {
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
+}
+.nav-item {
+  border-radius: 12px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+/* Desktop: an icon rail that widens smoothly on hover or keyboard focus and slides over the page,
+   so the content never jumps. The mobile drawer (below 941px) keeps its own behaviour. */
+@media (min-width: 941px) {
+  .app-main {
+    margin-inline-start: 72px;
+  }
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 72px;
+    flex: none;
+    overflow-x: hidden;
+    transition:
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 320ms ease;
+  }
+  .sidebar:hover,
+  .sidebar:focus-within {
+    width: 236px;
+    box-shadow: 0 0 36px #0b1f1840;
+  }
+  .sidebar
+    :is(.brand > span:last-child, .nav-caption, .nav-item span, .nav-item i, .department > div) {
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .sidebar:is(:hover, :focus-within)
+    :is(.brand > span:last-child, .nav-caption, .nav-item span, .nav-item i, .department > div) {
+    opacity: 1;
+    transition-delay: 90ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar *,
+  .nav-item {
+    transition: none !important;
+  }
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

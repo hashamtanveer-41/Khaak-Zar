@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Spinner } from "@/components/ui";
 import { request, requestImage } from "@/domain/registry";
 
 type Session = { configured: boolean; state: string | null; phone: string | null };
@@ -86,7 +86,12 @@ export function WhatsAppSendingPhone() {
   return (
     <Card title="WhatsApp sending phone">
       {error && <p role="status">{error}</p>}
-      {!session && !error && <p role="status">Checking WhatsApp…</p>}
+      {!session && !error && (
+        <p role="status">
+          <Spinner />
+          Checking WhatsApp…
+        </p>
+      )}
       {session && !session.configured && (
         <p>Configure the WAHA connection to link a sending phone.</p>
       )}

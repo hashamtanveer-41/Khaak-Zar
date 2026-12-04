@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Layers, MapPin, Ruler, Sprout, Users } from "lucide-react";
-import { Button, Card, Empty, PageTitle, Stat, TextAction } from "@/components/ui";
+import { Button, Card, Empty, PageTitle, Spinner, Stat, TextAction } from "@/components/ui";
 import { FieldSelect } from "@/components/FieldSelect";
 import {
   acres,
@@ -46,7 +46,13 @@ function ForecastSummary({ field }: { field: Field }) {
         <TextAction onClick={refresh}>Retry forecast</TextAction>
       </>
     );
-  if (!forecast) return <p role="status">Loading field forecast…</p>;
+  if (!forecast)
+    return (
+      <p role="status">
+        <Spinner />
+        Loading field forecast…
+      </p>
+    );
 
   return (
     <>

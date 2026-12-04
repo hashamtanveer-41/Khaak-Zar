@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Card, Empty, PageTitle } from "@/components/ui";
+import { Button, Card, Empty, PageTitle, Spinner } from "@/components/ui";
 import { FieldSelect } from "@/components/FieldSelect";
 import type { Field, SelectField } from "@/domain/data";
 import { request } from "@/domain/registry";
@@ -122,7 +122,13 @@ function WeatherRequest<T extends WeatherSource>({
     setResult(undefined);
     setAttempt((current) => current + 1);
   };
-  if (!result) return <p role="status">Loading weather…</p>;
+  if (!result)
+    return (
+      <p role="status">
+        <Spinner />
+        Loading weather…
+      </p>
+    );
   if ("data" in result)
     return (
       <>

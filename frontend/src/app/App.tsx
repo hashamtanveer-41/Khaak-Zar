@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react";
 import type { Farmer, Field, Page, Point, Region } from "@/domain/data";
-import { Brand, Card, Chip, PageTitle } from "@/components/ui";
+import { Brand, Card, Chip, PageTitle, Spinner } from "@/components/ui";
 import { FarmMap } from "@/features/map/FarmMap";
 import { RegisterModal, type Registration } from "@/features/registration/RegisterModal";
 import { ServiceHealth } from "@/pages/ServiceHealth";
@@ -617,7 +617,10 @@ export default function App() {
         <main className="content">
           {registryStatus && (
             <div className="card surface registry-status" role="status">
-              <span>{registryStatus}</span>
+              <span>
+                {registryStatus === "Loading registry…" && <Spinner />}
+                {registryStatus}
+              </span>
               {officerLogin ? (
                 <form
                   className="officer-sign-in"
@@ -670,6 +673,7 @@ export default function App() {
             <Suspense
               fallback={
                 <div className="card surface" role="status">
+                  <Spinner />
                   Loading workspace…
                 </div>
               }

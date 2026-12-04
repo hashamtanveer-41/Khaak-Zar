@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Card, Chip } from "@/components/ui";
+import { Button, Card, Chip, Spinner } from "@/components/ui";
 import { request } from "@/domain/registry";
 
 type Lifecycle =
@@ -74,11 +74,16 @@ export function CropLifecycle({ path }: { path: string }) {
         </>
       ) : (
         <p role="status">
-          {answer?.status === "calendar_unavailable"
-            ? "A calendar is unavailable for this crop."
-            : answer
-              ? "Record planting in Crop Monitoring to estimate the lifecycle."
-              : "Loading the crop lifecycle…"}
+          {answer?.status === "calendar_unavailable" ? (
+            "A calendar is unavailable for this crop."
+          ) : answer ? (
+            "Record planting in Crop Monitoring to estimate the lifecycle."
+          ) : (
+            <>
+              <Spinner />
+              Loading the crop lifecycle…
+            </>
+          )}
         </p>
       )}
     </Card>

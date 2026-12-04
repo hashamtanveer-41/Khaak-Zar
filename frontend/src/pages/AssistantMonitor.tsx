@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Button, Card, Chip } from "@/components/ui";
+import { Button, Card, Chip, Spinner } from "@/components/ui";
 import type { Field } from "@/domain/data";
 import { request } from "@/domain/registry";
 
@@ -133,7 +133,12 @@ export function AssistantMonitor({ field }: { field: Field }) {
       }
     >
       {status && <p role="status">{status}</p>}
-      {enabled === undefined && !status && <p>Loading assistant status...</p>}
+      {enabled === undefined && !status && (
+        <p role="status">
+          <Spinner />
+          Loading assistant status…
+        </p>
+      )}
       {enabled === false && (
         <p>The assistant is disabled in this environment. WhatsApp messaging is paused.</p>
       )}
@@ -321,7 +326,16 @@ export function AssistantMonitor({ field }: { field: Field }) {
               </section>
             </>
           ) : (
-            <p role="status">{status ? "Refresh to try again." : "Loading assistant activity…"}</p>
+            <p role="status">
+              {status ? (
+                "Refresh to try again."
+              ) : (
+                <>
+                  <Spinner />
+                  Loading assistant activity…
+                </>
+              )}
+            </p>
           )}
         </>
       )}

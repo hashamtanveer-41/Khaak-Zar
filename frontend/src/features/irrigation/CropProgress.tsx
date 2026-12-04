@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Card, Chip } from "@/components/ui";
+import { Button, Card, Chip, Spinner } from "@/components/ui";
 import { request } from "@/domain/registry";
 import { formatWeatherTime } from "@/domain/weather";
 
@@ -218,11 +218,16 @@ export function CropProgress({ path }: { path: string }) {
           </>
         ) : (
           <p role="status">
-            {p?.status === "calendar_unavailable"
-              ? "A crop calendar is unavailable for this crop."
-              : p
-                ? "Record the crop and planting date in Crop Monitoring to model the stages."
-                : "Loading crop progress…"}
+            {p?.status === "calendar_unavailable" ? (
+              "A crop calendar is unavailable for this crop."
+            ) : p ? (
+              "Record the crop and planting date in Crop Monitoring to model the stages."
+            ) : (
+              <>
+                <Spinner />
+                Loading crop progress…
+              </>
+            )}
           </p>
         )}
 
@@ -314,7 +319,10 @@ export function CropProgress({ path }: { path: string }) {
         ) : w?.status === "out_of_season" ? (
           <p role="status">{w.guidance}</p>
         ) : (
-          <p role="status">Loading the water plan…</p>
+          <p role="status">
+            <Spinner />
+            Loading the water plan…
+          </p>
         )}
       </Card>
       <Card
@@ -354,7 +362,10 @@ export function CropProgress({ path }: { path: string }) {
             Record the crop and planting date in Crop Monitoring to model harvest timing.
           </p>
         ) : (
-          <p role="status">Loading harvest timing…</p>
+          <p role="status">
+            <Spinner />
+            Loading harvest timing…
+          </p>
         )}
       </Card>
     </>

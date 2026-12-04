@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { acres, type Farmer, type Field, type Point, type Region } from "@/domain/data";
-import { Button, Chip, Empty, PageTitle, Stat } from "@/components/ui";
+import { Button, Chip, Empty, PageTitle, Spinner, Stat } from "@/components/ui";
 import { request } from "@/domain/registry";
 import { formatWeatherTime } from "@/domain/weather";
 import { type ArcGISConfig, type Basemap } from "./basemap";
@@ -799,9 +799,14 @@ export function FarmMap({
                   {showWeather && (
                     <p role={weatherStatus ? "alert" : "status"}>
                       {weatherStatus ||
-                        (weatherReading
-                          ? `${weatherReading.temperature_c.toFixed(1)} °C · ${weatherReading.source} · ${formatWeatherTime(weatherReading.time)} PKT`
-                          : "Loading field weather…")}
+                        (weatherReading ? (
+                          `${weatherReading.temperature_c.toFixed(1)} °C · ${weatherReading.source} · ${formatWeatherTime(weatherReading.time)} PKT`
+                        ) : (
+                          <>
+                            <Spinner />
+                            Loading field weather…
+                          </>
+                        ))}
                     </p>
                   )}
                 </div>

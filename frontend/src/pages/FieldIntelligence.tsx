@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Button, Card, Empty, PageTitle } from "@/components/ui";
+import { Button, Card, Empty, PageTitle, Spinner } from "@/components/ui";
 import { FieldSelect } from "@/components/FieldSelect";
 import type { Field, SelectField } from "@/domain/data";
 import { request } from "@/domain/registry";
@@ -412,11 +412,18 @@ function FieldIrrigation({ path, field }: { path: string; field: Field }) {
               Save water supply
             </Button>
             {settings?.derived && !advanced && (
-              <small>Soil-water values are modeled FAO-56 defaults from the crop and soil type.</small>
+              <small>
+                Soil-water values are modeled FAO-56 defaults from the crop and soil type.
+              </small>
             )}
           </form>
         )}
-        {settingsStatus && <p role="status">{settingsStatus}</p>}
+        {settingsStatus && (
+          <p role="status">
+            {loadingSettings && <Spinner />}
+            {settingsStatus}
+          </p>
+        )}
         {settings === undefined && !loadingSettings && (
           <Button
             onClick={() => {
@@ -481,7 +488,10 @@ function FieldIrrigation({ path, field }: { path: string; field: Field }) {
             {decisionStatus && <p role="status">{decisionStatus}</p>}
           </>
         ) : (
-          <p role="status">Loading the recommended plan…</p>
+          <p role="status">
+            <Spinner />
+            Loading the recommended plan…
+          </p>
         )}
       </Card>
     </>

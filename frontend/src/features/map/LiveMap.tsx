@@ -22,7 +22,7 @@ import {
 } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Button } from "@/components/ui";
+import { Button, Spinner } from "@/components/ui";
 import type { Field, Point } from "@/domain/data";
 import { polygon } from "@/domain/registry";
 import { cropStageColor, irrigationStyle } from "./parcel";
@@ -558,7 +558,14 @@ export default function LiveMap({
       )}
       {(error || !ready) && (
         <div className="live-map-status" role={error ? "alert" : "status"}>
-          <span>{error || "Loading map…"}</span>
+          <span>
+            {error || (
+              <>
+                <Spinner />
+                Loading map…
+              </>
+            )}
+          </span>
           {error && map && !drawing && (
             <Button onClick={() => setAttempt((count) => count + 1)}>Retry basemap</Button>
           )}

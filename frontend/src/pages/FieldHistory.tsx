@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Card, Empty, PageTitle } from "@/components/ui";
+import { Button, Card, Empty, PageTitle, Spinner } from "@/components/ui";
 import { FieldSelect } from "@/components/FieldSelect";
 import type { Field } from "@/domain/data";
 import { request } from "@/domain/registry";
@@ -108,7 +108,16 @@ export default function FieldHistory({
             ))}
           </ul>
         ) : (
-          <p>{archived ? "No archived fields." : "Loading archived fields…"}</p>
+          <p role="status">
+            {archived ? (
+              "No archived fields."
+            ) : (
+              <>
+                <Spinner />
+                Loading archived fields…
+              </>
+            )}
+          </p>
         )}
       </Card>
     </>

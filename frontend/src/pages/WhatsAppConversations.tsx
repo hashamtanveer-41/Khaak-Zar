@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Card, Chip, PageTitle } from "@/components/ui";
+import { Button, Card, Chip, PageTitle, Spinner } from "@/components/ui";
 import type { Farmer, Field } from "@/domain/data";
 import { request } from "@/domain/registry";
 
@@ -137,7 +137,12 @@ function Thread({ farmerId }: { farmerId: string }) {
   return (
     <>
       {error && <p role="status">{error}</p>}
-      {!conversation && !error && <p role="status">Loading conversation…</p>}
+      {!conversation && !error && (
+        <p role="status">
+          <Spinner />
+          Loading conversation…
+        </p>
+      )}
       {conversation && (
         <div className="whatsapp-thread">
           <p>
@@ -181,7 +186,14 @@ function Thread({ farmerId }: { farmerId: string }) {
           <Button onClick={() => changePage(conversation.next_cursor)}>Older messages</Button>
         )}
         <Button onClick={refresh} disabled={refreshing}>
-          {refreshing ? "Checking WhatsApp…" : "Refresh conversation"}
+          {refreshing ? (
+            <>
+              <Spinner />
+              Checking WhatsApp…
+            </>
+          ) : (
+            "Refresh conversation"
+          )}
         </Button>
       </div>
       {refreshMessage && <p role="status">{refreshMessage}</p>}

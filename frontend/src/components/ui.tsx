@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight, Droplet, Sprout } from "lucide-react";
+import { ArrowRight, Droplet, LoaderCircle, Sprout } from "lucide-react";
 
 export function Brand() {
   return (
@@ -16,6 +16,11 @@ export function Brand() {
       </span>
     </div>
   );
+}
+
+/** Decorative loading spinner; the adjacent text (usually in a role="status" element) is announced. */
+export function Spinner() {
+  return <LoaderCircle className="spinner" size={15} strokeWidth={2.2} aria-hidden="true" />;
 }
 
 export function Button({
