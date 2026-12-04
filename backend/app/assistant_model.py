@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from . import assistant_farms as farms
 from .database import connect
 from .science.crops import CROP_NAMES, CROPS, local_today
+from .science.fertilizer import fertilizer_reminder
 from .science.progress import harvest_window, season_progress
 
 ENDPOINT = os.getenv("GROQ_BASE_URL", "").strip() or "https://api.groq.com/openai/v1/chat/completions"
@@ -216,6 +217,14 @@ class ToolContext:
             return {"missing": ["weather"]}
         return harvest_window(crop, farm["planted"], CROPS[crop]["lengths"], local_today(),
                               forecast["daily"])
+
+    def fertilizer(self, farm):
+        # Deterministic sourced schedule; the heavy-rain deferral uses the same complete-day forecast.
+        crop = CROP_NAMES.get((farm["crop"] or "").casefold())
+        if not crop or not farm["planted"]:
+            return {"missing": ["crop"]}
+        forecast = self.live(farm).get("forecast") or {}
+        return fertilizer_reminder(crop, farm["planted"], local_today(), forecast.get("daily", []))
 
     def stage_timeline(self, farm):
         # Deterministic FAO-56 four-stage calendar: current stage, day-in-stage, percent progress

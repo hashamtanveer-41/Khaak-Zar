@@ -335,7 +335,11 @@ ANSWER_NOTE = (
     "provided here — give the exact figures with their units when the farmer asks for them. If the "
     "farmer only greeted you or asked who you are, reply briefly as the AquaProof AI assistant and "
     "invite a field question without listing numbers. Only say a specific value is unavailable when it "
-    "is genuinely absent from these facts.")
+    "is genuinely absent from these facts. When fertilizer_reminder.status is due, mention briefly that "
+    "the field needs fertilizer now (with the irrigation or sowing named in 'with'); when upcoming, that "
+    "it will need fertilizer from window_opens; when wait_for_rain, to wait until after the heavy rain on "
+    "heavy_rain_date. Never name a fertilizer type or amount. If fertilizer_reminder.available is false "
+    "or status is none, do not bring fertilizer up unless asked, and never invent a fertilizer date.")
 MISSING_NOTE = (
     "Some planning inputs are not yet recorded. Explain in plain language what the officer should add "
     "and why, but still answer everything the facts DO cover (area, weather, crop stage, harvest). Do "
@@ -372,6 +376,7 @@ def full_context(ctx, alias, name, language):
         "solar_and_soil": evidence.get("soil_and_solar"),
         "crop_stage_timeline": ctx.stage_timeline(farm),
         "harvest_timing": ctx.harvest(farm),
+        "fertilizer_reminder": ctx.fertilizer(farm),
         "recent_history": farms.history(ctx.farmer_id, farm["id"]),
     }
     # Precise geometry (representative point) only leaves the server when deployment policy allows it.
