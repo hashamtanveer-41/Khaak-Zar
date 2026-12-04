@@ -1,6 +1,13 @@
 # Khaak-Zar Pakistan
 
-Khaak-Zar is an agricultural officer workspace for farm boundaries, crop seasons, weather-based irrigation planning, and farmer correspondence. Farmers use WhatsApp from a verified number. Officers manage enrollment, advisories and conversations in the dashboard.
+Khaak-Zar is a field-advisory workspace for **agriculture officers**. An officer registers the farmers and fields in their area, and Khaak-Zar turns live weather and crop science into daily, field-specific irrigation, harvest and fertilizer-timing advice. The officer reviews it, and Khaak-Zar delivers it to each farmer on WhatsApp in Urdu, Roman Urdu or English.
+
+## Who uses it
+
+- **Agriculture officers (the users of the software).** Extension and field staff of a provincial agriculture department. Only officers sign in to the dashboard. They register farmers and fields, record crops, link the WhatsApp sending phone, enroll farmers, send messages and review anything the system flags.
+- **Farmers (the people it serves).** Farmers never sign in and install nothing. They only receive advice on WhatsApp after an officer registers them and they confirm consent from their registered number. They can reply with questions about their own field and get answers from that field's data.
+
+Khaak-Zar is not a public app: a farmer appears only after an officer registers them, and a WhatsApp number receives messages only after its owner confirms it.
 
 ## The problem
 
@@ -11,6 +18,44 @@ Khaak-Zar is an agricultural officer workspace for farm boundaries, crop seasons
 - **Harvest timing.** Farmers do not know when the crop will mature or how to time cutting around the rain forecast, so grain is lost to rain damage and sprouting.
 
 Khaak-Zar answers these questions **per field**: it models the crop stage from the planting date (FAO-56), pulls live weather forecasts, runs a daily soil-water balance, and sends the farmer a plain-language, reasoned recommendation on WhatsApp in Urdu, Roman Urdu or English — *irrigate or wait, how much and why, use the canal turn or the tubewell, and when to harvest around the rain* — while the officer keeps the exact numbers, sources and review controls in the dashboard.
+
+## What it does
+
+| Feature | What the officer gets |
+|---|---|
+| **Farm map** | Draw, import or edit each field's boundary on a map. The saved area is measured by PostGIS. Fields are coloured by irrigation status or crop stage. |
+| **Farmers registry** | One record per farmer (name, phone, village, district, tehsil) with all their fields. |
+| **Crop monitoring** | Crop and planting date for each field, with the estimated growth-stage timeline and a progress bar. |
+| **Irrigation intelligence** | A daily FAO-56 soil-water simulation for each field using live weather. It recommends *irrigate or wait*, how much, and whether to use the canal turn (warabandi) or the tubewell, with the pumping cost. Officers can accept, skip or adjust each decision. |
+| **Harvest timing** | When the crop should mature and how the rain forecast affects cutting. |
+| **Fertilizer reminders** | A reminder at the right point in the crop's life (wheat, rice, cotton). It is held back when heavy rain is forecast. It only says *when*, never a product or dose. |
+| **Weather and canal data** | Current weather and the forecast for each field's exact location. |
+| **AI Advisory Center** | Enrolls farmers on WhatsApp, schedules daily advisories, queues officer messages and holds risky answers for officer review. |
+| **WhatsApp conversations** | Every message between Khaak-Zar, the officer and each farmer. |
+| **Reports and settings** | Field history, archived fields, the WhatsApp sending phone and live health checks for every data provider. |
+
+**Trust rules.** Every number comes from the deterministic calculation engine. The AI model only phrases and explains those numbers in the farmer's language; it never invents a figure. If an input is missing, Khaak-Zar says so instead of guessing. Hazard, salinity, rice and crop-stress cases always go to the officer before they reach a farmer.
+
+## How it works
+
+1. **The officer signs in** to the dashboard.
+2. **The officer registers a farmer and draws the field** on the Farm Map: crop, soil type and water source (canal, tubewell or both).
+3. **The officer records the crop season** (crop and planting date) and the water supply: the canal turn schedule or the tubewell's flow, hours and cost. Soil-water settings are derived automatically from the crop and soil.
+4. **Khaak-Zar fetches live data** for the field's location: current weather, the rain and evaporation forecast, and soil and solar data.
+5. **The engine simulates the field every day**: crop stage, the water left in the root zone, the cheapest irrigation plan that avoids crop stress, harvest timing and the next fertilizer window.
+6. **The officer enrolls the farmer on WhatsApp.** Khaak-Zar sends a verification message, and the farmer replies "yes" to consent.
+7. **Each morning, Khaak-Zar sends the farmer their field's advice** in their language. Anything risky waits for officer review first.
+8. **The farmer can reply** ("Fasal ki kya halat hai?"). The AI assistant answers from that field's own data, and the officer can see and step into every conversation.
+
+```
+Officer ──▶ Dashboard: farmer + field + crop + water supply
+                         │
+Live weather APIs ──▶ Khaak-Zar engine (FAO-56 water balance, crop stage, harvest, fertilizer)
+                         │
+                   Officer review (risky cases)
+                         │
+Farmer ◀── WhatsApp advice in Urdu / Roman Urdu / English ──▶ farmer questions ──▶ AI answers from field data
+```
 
 ## Local setup
 
