@@ -1,4 +1,4 @@
-# AquaProof engineering guide
+# Khaak-Zar engineering guide
 
 Use the existing FastAPI, PostgreSQL/PostGIS, React and MapLibre entry points. Keep migrations additive and preserve existing field IDs, WGS84 geometry, records and approved decisions. Use psycopg parameters for values and transaction locks or revision checks for shared writes.
 

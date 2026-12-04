@@ -17,7 +17,7 @@ export const CHAPTERS: Chapter[] = [
   { id: 'forecast', nav: 'Rain ahead', a: 0.585, b: 0.66, film: [0.58, 0.67] },
   { id: 'check', nav: 'In the wheat', a: 0.69, b: 0.76, film: [0.7, 0.78] },
   { id: 'reply', nav: 'The reply', a: 0.79, b: 0.87, film: [0.81, 0.89] },
-  { id: 'close', nav: 'AquaProof', a: 0.905, b: 1.01, film: [0.925, 1] },
+  { id: 'close', nav: 'Khaak-Zar', a: 0.905, b: 1.01, film: [0.925, 1] },
 ]
 
 /** Map story progress to film time: chapters onto their shots, gaps onto the camera moves. */

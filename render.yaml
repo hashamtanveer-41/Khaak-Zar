@@ -1,4 +1,4 @@
-# Render Blueprint for AquaProof.
+# Render Blueprint for Khaak-Zar.
 # - Database lives on Supabase; the frontend lives on Vercel and proxies /api to aquaproof-api.
 # - aquaproof-waha runs the WhatsApp (WAHA) gateway beside the API so WhatsApp works in the cloud.
 # In the Render dashboard: New + > Blueprint, pick this repo and the deploy branch, then fill the

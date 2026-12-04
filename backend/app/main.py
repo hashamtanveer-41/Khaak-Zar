@@ -1,4 +1,4 @@
-"""Application entry point for the AquaProof API."""
+"""Application entry point for the Khaak-Zar API."""
 
 import logging
 import os
@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI):
         scheduler.shutdown(wait=False)
 
 
-app = FastAPI(title="AquaProof Pakistan API", lifespan=lifespan)
+app = FastAPI(title="Khaak-Zar Pakistan API", lifespan=lifespan)
 app.include_router(registry_router)
 app.include_router(science_router)
 app.include_router(locations)
@@ -76,7 +76,7 @@ async def prevent_cached_api_responses(request: Request, call_next):
     if (path == "/api" or path.startswith("/api/")) and officer_auth.login_required():
         no_cache = {"Cache-Control": "no-store"}
         if not officer_auth.trusted_write(request):
-            return JSONResponse({"detail": "Use the AquaProof site for this action."}, status_code=403,
+            return JSONResponse({"detail": "Use the Khaak-Zar site for this action."}, status_code=403,
                                 headers=no_cache)
         if (path not in officer_auth.PUBLIC_PATHS and request.method != "OPTIONS"
                 and not officer_auth.authorized(request.cookies.get(officer_auth.COOKIE_NAME))):

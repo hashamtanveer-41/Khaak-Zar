@@ -156,7 +156,7 @@ function Thread({ farmerId }: { farmerId: string }) {
                     ? "Farmer"
                     : message.kind === "manual"
                       ? "Officer"
-                      : "AquaProof";
+                      : "Khaak-Zar";
                 return (
                   <li
                     key={message.id}

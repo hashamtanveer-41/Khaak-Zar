@@ -154,7 +154,7 @@ def whatsapp():
 def raster(url):
     from httpx import get
 
-    response = get(url, timeout=7, headers={"User-Agent": "AquaProof-Health/1.0"})
+    response = get(url, timeout=7, headers={"User-Agent": "Khaak-Zar-Health/1.0"})
     if not response.is_success or not response.headers.get("content-type", "").startswith("image/"):
         raise ProviderError("Expected a raster tile image", response.status_code)
     return http_metadata(response)

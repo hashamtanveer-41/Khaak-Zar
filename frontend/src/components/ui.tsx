@@ -10,7 +10,7 @@ export function Brand() {
       </span>
       <span>
         <strong>
-          AquaProof <em>Pakistan</em>
+          Khaak-Zar <em>Pakistan</em>
         </strong>
         <small>AGRICULTURAL INTELLIGENCE</small>
       </span>

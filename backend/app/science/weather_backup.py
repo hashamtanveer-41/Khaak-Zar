@@ -1,4 +1,4 @@
-"""Weather backups and their normalization into AquaProof's API units."""
+"""Weather backups and their normalization into Khaak-Zar's API units."""
 
 import math
 import os

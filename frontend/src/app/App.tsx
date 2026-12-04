@@ -268,7 +268,7 @@ export default function App() {
     if (
       permanentName &&
       window.prompt(
-        `Permanently delete "${permanentName}" and its saved AquaProof history? The farmer and other fields are kept. Type DELETE to confirm.`,
+        `Permanently delete "${permanentName}" and its saved Khaak-Zar history? The farmer and other fields are kept. Type DELETE to confirm.`,
       ) !== "DELETE"
     )
       return false;
@@ -342,7 +342,7 @@ export default function App() {
           }}
         >
           <Brand />
-          <h1>AquaProof Pakistan</h1>
+          <h1>Khaak-Zar Pakistan</h1>
           <p className="login-sub">Agriculture Officer Workspace</p>
           <label>
             Username
@@ -390,7 +390,7 @@ export default function App() {
       <aside className={`sidebar ${mobile ? "is-open" : ""}`}>
         <button
           className="brand-button"
-          aria-label="AquaProof Pakistan Farm Map"
+          aria-label="Khaak-Zar Pakistan Farm Map"
           onClick={() => go("map")}
         >
           <Brand />

@@ -1,4 +1,4 @@
-# AquaProof verification report
+# Khaak-Zar verification report
 
 Run on 25 November 2026 with Python 3.12, PostgreSQL 18.4, PostGIS 3.7.0, Node.js 24, and headless Microsoft Edge. Test databases and synthetic farm records were isolated. One authorized WhatsApp test send was made. The provider notification queue was untouched.
 

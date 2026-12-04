@@ -139,7 +139,7 @@ def water_plan(field_id: str):
     if missing:
         return {"status": "input_required", "field_id": field_id, "missing": missing,
                 "guidance": "Record the crop and planting date in Crop Monitoring and the registered "
-                            "canal turn or tubewell flow before AquaProof estimates water."}
+                            "canal turn or tubewell flow before Khaak-Zar estimates water."}
 
     season, crop = resolved
     settings = derived_settings(field, settings)
@@ -491,7 +491,7 @@ def record_irrigation_decision(field_id: str, irrigation_date: date, decision: I
 def farming_intelligence(field_id: str, scenario: Scenario):
     result = simulate(field_id, scenario)
     return {
-        "model": "AquaProof scientific engine",
+        "model": "Khaak-Zar scientific engine",
         "explanation": (
             "The model compares crop water stress and pumping costs under the selected scenario. "
             "Daily volumes and costs use the field inputs and forecast shown below."

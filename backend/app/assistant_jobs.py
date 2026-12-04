@@ -313,7 +313,7 @@ def state_for(job):
     return identity, aliases, default, message, recent
 
 
-ASSISTANT_IDENTITY = ("the AquaProof AI assistant that helps this farmer with their field's irrigation, "
+ASSISTANT_IDENTITY = ("the Khaak-Zar AI assistant that helps this farmer with their field's irrigation, "
                       "crop stage, weather, and harvest timing")
 
 # Plain-language meaning of each missing input, for the model to explain (it never sees raw keys).
@@ -333,7 +333,7 @@ ANSWER_NOTE = (
     "land details, crop and growth stage, the stage timeline, current temperature and humidity, the "
     "rain forecast, solar and soil-moisture readings, the irrigation plan and harvest timing are all "
     "provided here — give the exact figures with their units when the farmer asks for them. If the "
-    "farmer only greeted you or asked who you are, reply briefly as the AquaProof AI assistant and "
+    "farmer only greeted you or asked who you are, reply briefly as the Khaak-Zar AI assistant and "
     "invite a field question without listing numbers. Only say a specific value is unavailable when it "
     "is genuinely absent from these facts. A weather reading marked stale is the last real reading from "
     "before a provider outage: use it, but say it is from the time in its retrieved_at. When fertilizer_reminder.status is due, mention briefly that "
@@ -453,7 +453,7 @@ def compute(job, state):
                                 "known_fields lists more than one field, ask which one they mean. If "
                                 "no_field_linked is true, say no field is linked to their number yet and "
                                 "to ask their agriculture officer to add it. Answer greeting or identity "
-                                "questions as the AquaProof AI assistant."})
+                                "questions as the Khaak-Zar AI assistant."})
     else:
         # A field is identified. Hand the model the field's complete live context — land, crop stage
         # and timeline, fresh weather, solar and soil readings, the FAO-56 simulation, warabandi

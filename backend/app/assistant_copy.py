@@ -14,14 +14,14 @@ def stage_name(language, stage):
 
 COPY = {
     "en": {
-        "verify": "AquaProof verification. Type YES in this chat to confirm your number and opt in to farm updates.",
+        "verify": "Khaak-Zar verification. Type YES in this chat to confirm your number and opt in to farm updates.",
         "verified": "Your WhatsApp number is verified. You can ask about your farm or report irrigation, rain, or soil conditions here.",
         "clarify": "Please tell us which of your fields you mean and what you want to check.",
         "clarify_topic": "What would you like to check for this field? You can ask about its recorded soil type, crop, weather, or irrigation.",
         "no_field": "There is no active field linked to your registration. Ask the officer to add your field.",
         "observation": "We received your field report. An officer will verify it before it updates the farm record.",
         "review": "An agriculture officer needs to review this request. Wait for their guidance before changing irrigation.",
-        "missing_prefix": "AquaProof needs updated information before it can advise.",
+        "missing_prefix": "Khaak-Zar needs updated information before it can advise.",
         "missing": {"crop": "Confirm crop and planting date.", "measurements": "Ask the officer to record current soil-water measurements.",
                     "supply": "Confirm canal or pump availability and measured flow.", "weather": "Reliable current forecasts are unavailable.",
                     "season": "Confirm that the crop is still in season."},

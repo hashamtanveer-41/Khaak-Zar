@@ -30,7 +30,7 @@ The optional custom street tile URL (`VITE_MAP_TILES`) and Google font files are
 
 The WhatsApp worker continues to refresh OpenWeather current and forecast feeds and Open-Meteo irrigation and agricultural feeds for field answers.
 
-The WAHA session and private callback path were checked locally. The AquaProof endpoint rejected unsigned requests and accepted the signature on a test request before applying its paused-worker gate. After pairing, WAHA reported `WORKING`. An isolated enrollment verification received a WhatsApp `DEVICE` acknowledgement. The GOWS history endpoint returned the farmer's plain consent with a linked sender ID. Conversation refresh recovered one matching confirmation and the worker sent one enrollment acknowledgement.
+The WAHA session and private callback path were checked locally. The Khaak-Zar endpoint rejected unsigned requests and accepted the signature on a test request before applying its paused-worker gate. After pairing, WAHA reported `WORKING`. An isolated enrollment verification received a WhatsApp `DEVICE` acknowledgement. The GOWS history endpoint returned the farmer's plain consent with a linked sender ID. Conversation refresh recovered one matching confirmation and the worker sent one enrollment acknowledgement.
 
 The main workspace now receives the signed WAHA callback. It reported the linked sending phone and an active worker. A fresh synthetic OpenRouter probe for `openai/gpt-4o` returned HTTP 200 for structured output and a forced tool call under the configured privacy routing. The pairing and unlink API keeps the WAHA credential on the server. No existing phone was unlinked during the checks.
 
@@ -38,4 +38,4 @@ Both officer dashboards returned HTTP 200 for place and coordinate forecasts, re
 
 Officer API clients use `POST /api/auth/sign-in` to obtain the same-site session cookie and `POST /api/auth/sign-out` to clear it.
 
-The permanent field deletion endpoint removes linked records from AquaProof's live database. The WAHA service and handset copies keep their own message history. AquaProof access logging omits API paths and query strings from the current FastAPI and Nginx configuration.
+The permanent field deletion endpoint removes linked records from Khaak-Zar's live database. The WAHA service and handset copies keep their own message history. Khaak-Zar access logging omits API paths and query strings from the current FastAPI and Nginx configuration.

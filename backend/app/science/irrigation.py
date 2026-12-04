@@ -68,7 +68,7 @@ class Scenario(Input):
 
 
 # FAO-56 Table 22 maximum rooting depth Zr (m) and soil-water depletion fraction p for
-# the crops AquaProof models in Pakistan. A generic fallback covers unlisted crops.
+# the crops Khaak-Zar models in Pakistan. A generic fallback covers unlisted crops.
 CROP_ROOT_DEPLETION = {
     "Wheat": (1.5, 0.55), "Maize": (1.0, 0.55), "Rice": (0.5, 0.20),
     "Cotton": (1.2, 0.65), "Sugarcane": (1.5, 0.65), "Soybean": (0.9, 0.50),

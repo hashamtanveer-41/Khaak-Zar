@@ -1,5 +1,5 @@
 /**
- * Story configuration for the AquaProof Pakistan landing page.
+ * Story configuration for the Khaak-Zar Pakistan landing page.
  *
  * DEMO_URL: set to the deployed dashboard URL. Until then, the story links
  * to the product overview.

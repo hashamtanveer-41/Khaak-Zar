@@ -1,5 +1,5 @@
 # WAHA WhatsApp gateway + Caddy (automatic HTTPS) for a standalone host
-# such as an Oracle Cloud Free Tier VM. The AquaProof backend reaches this
+# such as an Oracle Cloud Free Tier VM. The Khaak-Zar backend reaches this
 # over HTTPS at https://${WAHA_DOMAIN} using WAHA_API_KEY, and WAHA posts
 # inbound messages back to the backend webhook.
 #

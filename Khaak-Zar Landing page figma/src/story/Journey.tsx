@@ -10,7 +10,7 @@ export const SOURCE_LABEL: Record<Source, string> = {
   estimate: 'Crop stage estimate',
 }
 
-/** The AquaProof product mark (drop and sprout), as used in the dashboard. */
+/** The Khaak-Zar product mark (drop and sprout), as used in the dashboard. */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
@@ -29,7 +29,7 @@ export function DemoLink({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       href={DEMO_URL ?? '#about'}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
-      {external ? 'Open the dashboard' : 'Explore AquaProof'}
+      {external ? 'Open the dashboard' : 'Explore Khaak-Zar'}
       {external && <span className="sr-only"> (opens in a new tab)</span>}
     </a>
   )
@@ -37,7 +37,7 @@ export function DemoLink({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
 
 const row = (i: number) => ({ '--i': i }) as CSSProperties
 
-/** A card in the style of the AquaProof officer dashboard. */
+/** A card in the style of the Khaak-Zar officer dashboard. */
 function Panel({ icon, module, status, children }: { icon: ReactNode; module: string; status?: string; children: ReactNode }) {
   return (
     <div className="panel">
@@ -81,7 +81,7 @@ const OPTIONS = [
 const CONTENT: ReactNode[] = [
   <>
     <h1>Pump today or wait for rain?</h1>
-    <p className="lede">AquaProof helps agricultural officers give farmers field-specific advice on when to irrigate, which water source to use, and when to harvest.</p>
+    <p className="lede">Khaak-Zar helps agricultural officers give farmers field-specific advice on when to irrigate, which water source to use, and when to harvest.</p>
     <DemoLink />
   </>,
   <>
@@ -111,7 +111,7 @@ const CONTENT: ReactNode[] = [
   </>,
   <>
     <h2>Can this wheat wait?</h2>
-    <p>AquaProof uses the crop stage and rain forecast to estimate how much water is in the soil. In this field, the wheat can wait.</p>
+    <p>Khaak-Zar uses the crop stage and rain forecast to estimate how much water is in the soil. In this field, the wheat can wait.</p>
     <Panel icon={<Droplets size={15} />} module="Irrigation Intelligence" status="Field scenario">
       <ul className="options">
         {OPTIONS.map((o, i) => (
@@ -174,7 +174,7 @@ const CONTENT: ReactNode[] = [
     </Panel>
   </>,
   <>
-    <h2>AquaProof Pakistan</h2>
+    <h2>Khaak-Zar Pakistan</h2>
     <p>Keep the pump off when the crop can wait, and keep a field record for the next decision.</p>
     <DemoLink />
   </>,
@@ -418,7 +418,7 @@ export function Journey() {
             }}
           >
             <Logo size={30} />
-            <span>AquaProof Pakistan</span>
+            <span>Khaak-Zar Pakistan</span>
           </a>
           {!failed && (
             <button

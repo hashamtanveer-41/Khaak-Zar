@@ -152,17 +152,17 @@ class AssistantTest(TestCase):
                 language="en", intent="clarify", farm="F1", tip="none")),
             patch.object(assistant_jobs, "full_context", return_value=(facts, {})) as context,
             patch.object(assistant_jobs.model, "compose_answer",
-                         return_value="I am the AquaProof AI assistant.") as compose,
+                         return_value="I am the Khaak-Zar AI assistant.") as compose,
         ):
             reply = assistant_jobs.compute(
                 {"farmer_id": "owner", "kind": "inbound"},
                 ({"language": "en"}, aliases, "F1", "Who are you?", []),
             )
         self.assertEqual(reply[0], "parcel")
-        self.assertEqual(reply[2], "I am the AquaProof AI assistant.")
+        self.assertEqual(reply[2], "I am the Khaak-Zar AI assistant.")
         context.assert_called_once()
         sent = compose.call_args.args[1]
-        self.assertIn("AquaProof", sent["assistant"])
+        self.assertIn("Khaak-Zar", sent["assistant"])
         self.assertEqual(sent["known_fields"], ["North field"])
 
     def test_known_field_question_answers_with_data_not_ask_officer(self):

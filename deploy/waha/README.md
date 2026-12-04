@@ -1,7 +1,7 @@
 # Run WAHA on an Oracle Cloud Free Tier VM
 
 This runs the WhatsApp (WAHA) gateway on a free, always-on VM with HTTPS, and links it to the
-AquaProof backend already deployed on Render. The backend only accepts a remote WAHA over HTTPS,
+Khaak-Zar backend already deployed on Render. The backend only accepts a remote WAHA over HTTPS,
 so Caddy provides an automatic Let's Encrypt certificate for a free DuckDNS domain.
 
 Files here: `docker-compose.yml` (WAHA + Caddy), `Caddyfile`, `.env.example`.
@@ -79,7 +79,7 @@ Save (the backend redeploys). `WAHA_WEBHOOK_SECRET` must differ from both `WAHA_
 ## 6. Pair the phone
 
 Open the WAHA dashboard (`https://my-waha.duckdns.org/dashboard`) and start the `default` session,
-or use the AquaProof **Settings** page, then scan the QR with WhatsApp. Once the session is
+or use the Khaak-Zar **Settings** page, then scan the QR with WhatsApp. Once the session is
 `WORKING`, the backend sends and receives automatically. The pairing is stored in the
 `waha-sessions` volume, so it survives restarts.
 

@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 
-Note on third-party scientific methods: AquaProof's crop and irrigation model is
+Note on third-party scientific methods: Khaak-Zar's crop and irrigation model is
 adapted from the PI-Advisor project (MIT) and FAO-56 / CROPWAT published methods.
 See backend/app/science/CLAUDE.md and backend/app/science/PI-Advisor-LICENSE.txt
 for attribution and source references.

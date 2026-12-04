@@ -26,7 +26,7 @@ function About() {
         <header className="info-head">
           <h2 id="about-title">One field record for every irrigation decision.</h2>
           <p className="info-lede">
-            A survey of six farmers in Pakistan helped shape AquaProof’s focus on when to run the tubewell and when to harvest around rain.
+            A survey of six farmers in Pakistan helped shape Khaak-Zar’s focus on when to run the tubewell and when to harvest around rain.
           </p>
         </header>
 
