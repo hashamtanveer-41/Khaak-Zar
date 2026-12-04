@@ -22,15 +22,14 @@ export function Logo({ size = 28 }: { size?: number }) {
 }
 
 export function DemoLink({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
-  const external = Boolean(DEMO_URL)
+  // The dashboard ships on the same site, so it opens in the same tab.
+  const linked = Boolean(DEMO_URL)
   return (
     <a
       className={`btn ${tone === 'light' ? 'btn--light' : ''}`}
       href={DEMO_URL ?? '#about'}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
-      {external ? 'Open the dashboard' : 'Explore Khaak-Zar'}
-      {external && <span className="sr-only"> (opens in a new tab)</span>}
+      {linked ? 'Open the dashboard' : 'Explore Khaak-Zar'}
     </a>
   )
 }

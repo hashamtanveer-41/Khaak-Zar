@@ -1,12 +1,12 @@
 /**
  * Story configuration for the Khaak-Zar Pakistan landing page.
  *
- * DEMO_URL: set to the deployed dashboard URL. Until then, the story links
- * to the product overview.
+ * DEMO_URL: the officer dashboard. It ships on the same site under /app/; in local
+ * development it runs on its own dev server.
  *
  * CONTACT_URL: optional mailto: or web link for the team. Hidden while null.
  */
-export const DEMO_URL: string | null = 'https://aqua-proof-pakistan-td2s.vercel.app/'
+export const DEMO_URL: string | null = import.meta.env.DEV ? 'http://localhost:5173/app/' : '/app/'
 export const CONTACT_URL: string | null = null
 export const REPO_URL = 'https://github.com/hashamtanveer-41/AquaProof_Pakistan'
 export const GROUNDWATER_SOURCE = 'https://www.worldbank.org/en/news/feature/2021/03/25/managing-groundwater-resources-in-pakistan-indus-basin'

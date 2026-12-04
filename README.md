@@ -77,7 +77,7 @@ Never commit secrets. `.env` is git-ignored; set every secret in the Supabase/Re
 ### 3. Frontend — Vercel
 
 1. In `frontend/vercel.json`, replace `REPLACE-WITH-YOUR-RENDER-URL.onrender.com` with your Render backend host. This rewrite forwards `/api/*` to the backend; the SPA fallback serves client-side routes.
-2. In Vercel **New Project**, import this repository and set the **Root Directory** to `frontend`. The Vite framework preset, pnpm install and build come from `frontend/vercel.json`.
+2. In Vercel **New Project**, import this repository and set the **Root Directory** to `frontend`. The Vite framework preset, pnpm install and build come from `frontend/vercel.json`. One deployment ships both sites: the build also builds the landing page (`Khaak-Zar Landing page figma`) and serves it at `/`, with the officer dashboard at `/app/`. Keep **Include files outside the root directory in the Build Step** enabled in the project settings so the build can reach the landing folder.
 3. Leave `VITE_API_URL` empty (the app calls `/api` on its own origin). Optionally set `VITE_MAP_TILES` to a public street-tile URL.
 4. Deploy. Open the Vercel URL — the workspace loads straight away (no login by default). If you set `AQUAPROOF_REQUIRE_LOGIN=1`, sign in with the officer password and make sure the Render `CORS_ORIGINS` matches this exact Vercel origin.
 
