@@ -75,9 +75,16 @@ def fresh(data, timestamp, maximum_age):
         return False
 
 
+def age_limit(data, normal):
+    """A fresh fetch is always tried first (``refresh=True``). Only when every provider fails does
+    ``weather.cached`` serve the previous real reading, marked ``stale``; accept that for up to
+    ``weather.STALE_TTL`` so advice uses real earlier data rather than none. Never invented values."""
+    return timedelta(seconds=weather.STALE_TTL) if data.get("stale") else normal
+
+
 def current_weather(farm):
     data = weather.current(weather.point_query(*weather_coordinates(farm)), refresh=True)
-    if not fresh(data, "time", timedelta(hours=3)):
+    if not fresh(data, "time", age_limit(data, timedelta(hours=3))):
         raise HTTPException(502, f"Current weather from {data['source']} is stale or has no valid timestamp.")
     return data
 
@@ -95,14 +102,14 @@ def fresh_forecast(farm):
                 hourly.append(row)
         except (KeyError, TypeError, ValueError):
             continue
-    if not fresh(data, "retrieved_at", timedelta(minutes=10)) or not hourly:
+    if not fresh(data, "retrieved_at", age_limit(data, timedelta(minutes=10))) or not hourly:
         raise HTTPException(502, f"Forecast from {data['source']} does not cover the current hour.")
     rows = [row for row in data["daily"] if date.fromisoformat(row["date"]) >= today]
     if not rows or rows[0]["date"] != today.isoformat() or any(
         row.get(key) is None or row[key] < 0 for row in rows for key in ("rain_mm", "eto_mm")
     ):
         raise HTTPException(502, f"Forecast from {data['source']} is missing current rainfall or reference ET.")
-    return {"source": data["source"], "retrieved_at": data["retrieved_at"],
+    return {"source": data["source"], "retrieved_at": data["retrieved_at"], "stale": bool(data.get("stale")),
             "decision_time": now.isoformat(), "daily": rows}
 
 
@@ -118,7 +125,8 @@ def live_conditions(farm):
         lat, lon = weather_coordinates(field)
         data = weather.agriculture(lat, lon, refresh=True)
         sample = next((row for row in data.get("hourly", []) if fresh(row, "time", timedelta(hours=2))), None)
-        return {"source": data["source"], "retrieved_at": data["retrieved_at"], "current_hour": sample}
+        return {"source": data["source"], "retrieved_at": data["retrieved_at"], "stale": bool(data.get("stale")),
+                "current_hour": sample}
 
     for key, fetch in (
         ("current", current_weather), ("weather_forecast", field_weather_forecast),
@@ -139,10 +147,12 @@ def delivery_evidence_is_current(evidence):
     if day and day != local_today().isoformat():
         return False
     if "weather_errors" not in evidence:
-        return all(fresh(data, "retrieved_at", timedelta(hours=2)) for data in readings)
+        return all(fresh(data, "retrieved_at", age_limit(data, timedelta(hours=2))) for data in readings)
+    # The fresh fetch attempt itself (checked_at) must always be recent.
     return (fresh(evidence, "checked_at", timedelta(minutes=10))
-            and all(fresh(data, "retrieved_at", timedelta(minutes=10)) for data in readings)
-            and (not evidence["current"] or fresh(evidence["current"], "time", timedelta(hours=3))))
+            and all(fresh(data, "retrieved_at", age_limit(data, timedelta(minutes=10))) for data in readings)
+            and (not evidence["current"]
+                 or fresh(evidence["current"], "time", age_limit(evidence["current"], timedelta(hours=3)))))
 
 
 def pump_metrics(volume_m3, settings):

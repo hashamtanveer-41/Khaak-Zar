@@ -98,6 +98,11 @@ class AssistantTest(TestCase):
         self.assertTrue(assistant_farms.delivery_evidence_is_current(evidence))
         evidence["forecast"] = {**current, "retrieved_at": (now - timedelta(minutes=11)).isoformat()}
         self.assertFalse(assistant_farms.delivery_evidence_is_current(evidence))
+        # A previous real reading served during an outage is usable, but only within the stale window.
+        evidence["forecast"] = {**current, "stale": True, "retrieved_at": (now - timedelta(hours=3)).isoformat()}
+        self.assertTrue(assistant_farms.delivery_evidence_is_current(evidence))
+        evidence["forecast"]["retrieved_at"] = (now - timedelta(hours=7)).isoformat()
+        self.assertFalse(assistant_farms.delivery_evidence_is_current(evidence))
 
     def test_observation_requires_source_and_duration(self):
         with self.assertRaises(ValidationError):
