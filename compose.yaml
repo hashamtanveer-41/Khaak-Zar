@@ -1,0 +1,80 @@
+services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_MAP_TILES: ${VITE_MAP_TILES:-}
+    ports:
+      - "127.0.0.1:${AQUAPROOF_WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: aquaproof
+      POSTGRES_USER: aquaproof
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aquaproof-local}
+    volumes:
+      - registry-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aquaproof -d aquaproof"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./backend
+    command: ["sh", "-c", "python -m app.database && exec uvicorn app.main:app --host 0.0.0.0"]
+    environment:
+      DATABASE_URL: postgresql://aquaproof:${POSTGRES_PASSWORD:-aquaproof-local}@db/aquaproof
+      AQUAPROOF_BACKGROUND_WHATSAPP: ${AQUAPROOF_BACKGROUND_WHATSAPP:-0}
+      WAHA_BASE_URL: ${WAHA_BASE_URL:-http://waha:3000}
+      WAHA_SESSION: ${WAHA_SESSION:-default}
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_WEBHOOK_SECRET: ${WAHA_WEBHOOK_SECRET:-}
+      AQUAPROOF_HEALTH_ENABLED: ${AQUAPROOF_HEALTH_ENABLED:-1}
+      ASSISTANT_ENABLED: ${ASSISTANT_ENABLED:-0}
+      AQUAPROOF_OFFICER_PASSWORD_HASH: ${AQUAPROOF_OFFICER_PASSWORD_HASH:-}
+      AQUAPROOF_SESSION_SECRET: ${AQUAPROOF_SESSION_SECRET:-}
+      AQUAPROOF_SECURE_COOKIES: ${AQUAPROOF_SECURE_COOKIES:-0}
+      ASSISTANT_REPLY_SECRET: ${ASSISTANT_REPLY_SECRET:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      ASSISTANT_SHARE_PRECISE_GEOMETRY: ${ASSISTANT_SHARE_PRECISE_GEOMETRY:-0}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      ARCGIS_API_KEY: ${ARCGIS_API_KEY:-}
+      ARCGIS_BROWSER_TOKEN: ${ARCGIS_BROWSER_TOKEN:-}
+      ARCGIS_SERVER_BASEMAPS: ${ARCGIS_SERVER_BASEMAPS:-0}
+      ARCGIS_DIGITIZATION_AUTHORIZED: ${ARCGIS_DIGITIZATION_AUTHORIZED:-0}
+      OPEN_METEO_URL: ${OPEN_METEO_URL:-https://api.open-meteo.com/v1/forecast}
+      OPEN_METEO_API_KEY: ${OPEN_METEO_API_KEY:-}
+      OPEN_METEO_GEOCODING_URL: ${OPEN_METEO_GEOCODING_URL:-https://geocoding-api.open-meteo.com/v1/search}
+      NASA_POWER_URL: ${NASA_POWER_URL:-https://power.larc.nasa.gov/api/temporal/daily/point}
+    ports:
+      - "127.0.0.1:${AQUAPROOF_API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  waha:
+    image: ${WAHA_IMAGE:-devlikeapro/waha:latest}
+    ports:
+      - "127.0.0.1:${WAHA_PORT:-3000}:3000"
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME:-admin}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD:-}
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WAHA_PRINT_QR: "false"
+      WAHA_EVENTS_DOWNLOAD_MEDIA: "false"
+      WAHA_API_DOWNLOAD_MEDIA: "false"
+      WHATSAPP_HOOK_URL: http://api:8000/webhooks/waha
+      WHATSAPP_HOOK_EVENTS: message
+      WHATSAPP_HOOK_HMAC_KEY: ${WAHA_WEBHOOK_SECRET:-}
+      WHATSAPP_HOOK_RETRIES_POLICY: constant
+      WHATSAPP_HOOK_RETRIES_DELAY_SECONDS: 3
+      WHATSAPP_HOOK_RETRIES_ATTEMPTS: 15
+    volumes:
+      - waha-sessions:/app/.sessions
+volumes:
+  registry-data:
+  waha-sessions:

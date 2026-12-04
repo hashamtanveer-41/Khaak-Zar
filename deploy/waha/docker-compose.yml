@@ -1,0 +1,52 @@
+# WAHA WhatsApp gateway + Caddy (automatic HTTPS) for a standalone host
+# such as an Oracle Cloud Free Tier VM. The AquaProof backend reaches this
+# over HTTPS at https://${WAHA_DOMAIN} using WAHA_API_KEY, and WAHA posts
+# inbound messages back to the backend webhook.
+#
+# Usage on the VM:
+#   cp .env.example .env   # then edit .env
+#   docker compose up -d
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME:-admin}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD}
+      # Where WAHA delivers inbound WhatsApp messages (your Render backend).
+      WHATSAPP_HOOK_URL: ${WHATSAPP_HOOK_URL}
+      WHATSAPP_HOOK_EVENTS: message
+      # Must equal the backend's WAHA_WEBHOOK_SECRET (>=32 chars).
+      WHATSAPP_HOOK_HMAC_KEY: ${WHATSAPP_HOOK_HMAC_KEY}
+      WHATSAPP_HOOK_RETRIES_POLICY: constant
+      WHATSAPP_HOOK_RETRIES_ATTEMPTS: "15"
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WAHA_PRINT_QR: "false"
+      WAHA_EVENTS_DOWNLOAD_MEDIA: "false"
+      # Lighter engine (fits ~512MB-1GB RAM, no headless browser). Uncomment on a small VM.
+      # WHATSAPP_DEFAULT_ENGINE: NOWEB
+    volumes:
+      - waha-sessions:/app/.sessions   # persists the WhatsApp pairing across restarts
+    expose:
+      - "3000"                         # internal only; Caddy terminates TLS and proxies in
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      WAHA_DOMAIN: ${WAHA_DOMAIN}      # e.g. my-waha.duckdns.org (must resolve to this VM)
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - waha
+
+volumes:
+  waha-sessions:
+  caddy-data:
+  caddy-config:

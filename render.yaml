@@ -1,0 +1,111 @@
+# Render Blueprint for AquaProof.
+# - Database lives on Supabase; the frontend lives on Vercel and proxies /api to aquaproof-api.
+# - aquaproof-waha runs the WhatsApp (WAHA) gateway beside the API so WhatsApp works in the cloud.
+# In the Render dashboard: New + > Blueprint, pick this repo and the deploy branch, then fill the
+# values marked sync:false when prompted. See README "Deploying WAHA on Render" for the full steps.
+
+# Secrets shared by the API and the WAHA gateway (generated once, injected into both services).
+envVarGroups:
+  - name: aquaproof-whatsapp
+    envVars:
+      # WAHA uses this same key name; the API authenticates to WAHA with it.
+      - key: WAHA_API_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: aquaproof-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - fromGroup: aquaproof-whatsapp
+      # --- Database (Supabase connection string, Session pooler, append ?sslmode=require) ---
+      - key: DATABASE_URL
+        sync: false
+      # --- Officer sign-in is OFF by default, so the workspace opens with no password. ---
+      # To require a password instead, set AQUAPROOF_REQUIRE_LOGIN=1 and provide the hash
+      # (generate with `cd backend && python -m app.officer_auth`) plus a session secret.
+      - key: AQUAPROOF_REQUIRE_LOGIN
+        value: "0"
+      # --- Assistant model (Groq, OpenAI-compatible) ---
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      # --- Weather and maps ---
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      # Open-Meteo via the Vercel proxy: Render's shared IP is rate-limited (HTTP 429) when it
+      # calls api.open-meteo.com directly, so fetch it from Vercel's IP instead. Update the domain
+      # if your Vercel site differs.
+      - key: OPEN_METEO_URL
+        value: https://aqua-proof-pakistan-td2s.vercel.app/openmeteo/v1/forecast
+      - key: OPEN_METEO_GEOCODING_URL
+        value: https://aqua-proof-pakistan-td2s.vercel.app/openmeteo-geocoding/v1/search
+      - key: ARCGIS_API_KEY
+        sync: false
+      - key: ARCGIS_SERVER_BASEMAPS
+        value: "1"
+      # --- Background work: on, so the paired WAHA session sends and receives automatically ---
+      - key: ASSISTANT_ENABLED
+        value: "1"
+      - key: AQUAPROOF_BACKGROUND_WHATSAPP
+        value: "1"
+      - key: AQUAPROOF_HEALTH_ENABLED
+        value: "1"
+      # --- WhatsApp (WAHA) transport ---
+      - key: WAHA_SESSION
+        value: default
+      # Set to the aquaproof-waha service URL after it first deploys (Render may add a suffix),
+      # e.g. https://aquaproof-waha.onrender.com
+      - key: WAHA_BASE_URL
+        sync: false
+      # Must equal the WAHA service's WHATSAPP_HOOK_HMAC_KEY (paste the same value into both).
+      - key: WAHA_WEBHOOK_SECRET
+        sync: false
+      # Signs legacy reply tokens; the app requires this to differ from the two secrets above.
+      - key: ASSISTANT_REPLY_SECRET
+        generateValue: true
+
+  - type: web
+    name: aquaproof-waha
+    runtime: image
+    image:
+      url: docker.io/devlikeapro/waha:latest
+    # WEBJS engine runs headless Chromium (~1-2 GB RAM). Free/Starter are too small; use a plan
+    # with enough memory. For a lighter footprint set WHATSAPP_DEFAULT_ENGINE=NOWEB (no browser).
+    plan: standard
+    autoDeploy: false
+    # Persists the WhatsApp pairing so it survives restarts (no re-scanning the QR each deploy).
+    disk:
+      name: waha-sessions
+      mountPath: /app/.sessions
+      sizeGB: 1
+    envVars:
+      - fromGroup: aquaproof-whatsapp
+      - key: WAHA_DASHBOARD_USERNAME
+        value: admin
+      - key: WAHA_DASHBOARD_PASSWORD
+        sync: false
+      # The API's public URL + /webhooks/waha (adjust if your API URL differs).
+      - key: WHATSAPP_HOOK_URL
+        value: https://aquaproof-pakistan.onrender.com/webhooks/waha
+      - key: WHATSAPP_HOOK_EVENTS
+        value: message
+      # Must equal the API's WAHA_WEBHOOK_SECRET (paste the same value into both).
+      - key: WHATSAPP_HOOK_HMAC_KEY
+        sync: false
+      - key: WHATSAPP_HOOK_RETRIES_POLICY
+        value: constant
+      - key: WHATSAPP_HOOK_RETRIES_ATTEMPTS
+        value: "15"
+      - key: WHATSAPP_SWAGGER_ENABLED
+        value: "false"
+      - key: WAHA_PRINT_QR
+        value: "false"
+      - key: WAHA_EVENTS_DOWNLOAD_MEDIA
+        value: "false"

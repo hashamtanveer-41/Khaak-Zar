@@ -1,0 +1,6 @@
+# Caddy obtains and renews a Let's Encrypt certificate for WAHA_DOMAIN
+# automatically (ports 80 and 443 must be reachable from the internet and
+# WAHA_DOMAIN must resolve to this VM's public IP).
+{$WAHA_DOMAIN} {
+	reverse_proxy waha:3000
+}
