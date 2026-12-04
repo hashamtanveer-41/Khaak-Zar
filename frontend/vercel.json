@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://aquaproof-pakistan.onrender.com/api/:path*"
+    },
+    {
+      "source": "/openmeteo/:path*",
+      "destination": "https://api.open-meteo.com/:path*"
+    },
+    {
+      "source": "/openmeteo-geocoding/:path*",
+      "destination": "https://geocoding-api.open-meteo.com/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
