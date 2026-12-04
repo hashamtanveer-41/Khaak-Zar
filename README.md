@@ -12,10 +12,6 @@ Khaak-Zar is an agricultural officer workspace for farm boundaries, crop seasons
 
 Khaak-Zar answers these questions **per field**: it models the crop stage from the planting date (FAO-56), pulls live weather forecasts, runs a daily soil-water balance, and sends the farmer a plain-language, reasoned recommendation on WhatsApp in Urdu, Roman Urdu or English — *irrigate or wait, how much and why, use the canal turn or the tubewell, and when to harvest around the rain* — while the officer keeps the exact numbers, sources and review controls in the dashboard.
 
-### Built from a farmer survey
-
-The problem and priorities were defined by surveying farmers in Pakistan — **Sanaullah, Zohaib, Amir Malik, Kashif, Anwar, and Rafiullah**. In their words, while growing crops they face water issues; during harvesting, floods come or it rains; they do not know when to harvest; and they do not know when to run the tubewell so that it does not rain afterwards. Khaak-Zar's features — field-specific irrigation timing, tubewell-vs-canal and cost guidance, rain-aware harvest timing, and WhatsApp advisories in the farmer's language — map directly onto these needs.
-
 ## Local setup
 
 Docker Compose runs the React web app, the FastAPI backend, and PostgreSQL 16 with PostGIS. Copy `.env.example` to `.env` for a new installation. Keep an existing `.env` and merge the new variable names into it. Fill in a database password. The workspace opens without a login by default. To require an officer password, set `AQUAPROOF_REQUIRE_LOGIN=1`, run `python -m app.officer_auth` from `backend` to choose a password and generate its hash, copy that setting into `.env`, and set `AQUAPROOF_SESSION_SECRET` to a separate random value of at least 32 characters.
