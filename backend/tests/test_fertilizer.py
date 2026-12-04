@@ -20,7 +20,7 @@ def on(das, forecast=None, planted=PLANTED, crop="Wheat"):
 
 class FertilizerReminderTest(TestCase):
     def test_uncovered_crop_is_not_guessed(self):
-        self.assertEqual(on(10, crop="Cotton"), {"available": False, "crop": "Cotton"})
+        self.assertEqual(on(10, crop="Maize"), {"available": False, "crop": "Maize"})
 
     def test_basal_dose_is_due_on_sowing_day_and_upcoming_before(self):
         self.assertEqual(on(-2)["status"], "upcoming")
@@ -44,6 +44,23 @@ class FertilizerReminderTest(TestCase):
         self.assertEqual(on(22, rain(day, 25.0))["status"], "wait_for_rain")
         self.assertEqual(on(22, rain(day, 25.0))["heavy_rain_date"], (day + timedelta(days=1)).isoformat())
         self.assertEqual(on(22, rain(day, 5.0))["status"], "due")
+
+    def test_rice_topdress_follows_transplanting(self):
+        planted = date(2025, 7, 1)
+        self.assertEqual(on(0, planted=planted, crop="Rice")["with"], "puddling before transplanting")
+        self.assertEqual((on(27, planted=planted, crop="Rice")["status"], on(27, planted=planted, crop="Rice")["application"]),
+                         ("upcoming", "first_topdress"))
+        self.assertEqual(on(33, planted=planted, crop="Rice")["status"], "due")
+        self.assertEqual(on(40, planted=planted, crop="Rice")["status"], "none")
+        self.assertFalse(on(33, planted=planted, crop="Rice")["late_sown"])
+
+    def test_cotton_reminds_at_first_irrigation_then_flowering(self):
+        planted = date(2025, 4, 15)
+        cotton = lambda das: on(das, planted=planted, crop="Cotton")
+        self.assertEqual((cotton(32)["status"], cotton(32)["with"]), ("due", "first irrigation"))
+        self.assertEqual(cotton(42)["status"], "none")
+        self.assertEqual((cotton(55)["status"], cotton(55)["with"]), ("due", "flowering"))
+        self.assertEqual(cotton(61)["status"], "none")
 
     def test_reminder_carries_timing_but_no_dose(self):
         self.assertNotRegex(str(on(22)), "bag|DAP|urea|kg")

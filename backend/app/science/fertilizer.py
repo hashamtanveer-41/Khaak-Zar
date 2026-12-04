@@ -16,15 +16,32 @@ RAIN_LOOKAHEAD_DAYS = 2
 
 PUNJAB_FERTILIZER = "https://punjab.gov.pk/node/5127"
 PUNJAB_IRRIGATION = "https://www.app.com.pk/?p=924470"
+# Punjab Agriculture Department, Soil Fertility Research Institute, SFRI-Guide-V (13.06.2021).
+SFRI_GUIDE = "https://sfri.punjab.gov.pk/system/files?file=SFRI+Guide+5_0.pdf"
+PUNJAB_COTTON_FAQ = "https://ext.agripunjab.gov.pk/crops_related_faqs"
 
-# Irrigated Punjab wheat: full P and K plus 1/3 of N at sowing, the rest of N in equal parts with
-# the 1st (20-25 days after sowing) and 2nd (80-90, or 70-80 for late-sown) irrigation.
+# Days are counted from the registry planting date (transplanting date for rice).
 SCHEDULES = {
-    "Wheat": [
+    # Irrigated Punjab wheat: full P and K plus 1/3 of N at sowing, the rest of N in equal parts with
+    # the 1st (20-25 days after sowing) and 2nd (80-90, or 70-80 for late-sown) irrigation.
+    "Wheat": {"source": [PUNJAB_FERTILIZER, PUNJAB_IRRIGATION], "steps": [
         {"key": "basal", "start_das": 0, "end_das": 0, "with": "sowing"},
         {"key": "first_topdress", "start_das": 20, "end_das": 25, "with": "first irrigation"},
         {"key": "second_topdress", "start_das": 80, "end_das": 90, "late_sown": (70, 80), "with": "second irrigation"},
-    ],
+    ]},
+    # Coarse and basmati rice (SFRI): basal at puddling, urea 30-35 days after transplanting.
+    "Rice": {"source": [SFRI_GUIDE], "steps": [
+        {"key": "basal", "start_das": 0, "end_das": 0, "with": "puddling before transplanting"},
+        {"key": "first_topdress", "start_das": 30, "end_das": 35, "with": "30-35 days after transplanting"},
+    ]},
+    # Bt cotton (SFRI): basal at sowing, urea at first irrigation and at flowering. First irrigation is
+    # 30-35 days for flat sowing (Punjab FAQ; bed-sown fields are watered 2-3 days after sowing).
+    # shortcut: flowering at 50-60 days is a generic estimate, replace with CCRI variety data.
+    "Cotton": {"source": [SFRI_GUIDE, PUNJAB_COTTON_FAQ], "steps": [
+        {"key": "basal", "start_das": 0, "end_das": 0, "with": "sowing"},
+        {"key": "first_topdress", "start_das": 30, "end_das": 35, "with": "first irrigation"},
+        {"key": "second_topdress", "start_das": 50, "end_das": 60, "with": "flowering"},
+    ]},
 }
 
 
@@ -61,9 +78,11 @@ def fertilizer_reminder(crop, planted, today, forecast_daily):
     schedule = SCHEDULES.get(crop)
     if not schedule:
         return {"available": False, "crop": crop}
-    result = {"available": True, "crop": crop, "status": "none", "late_sown": _late_sown(planted),
-              "source": [PUNJAB_FERTILIZER, PUNJAB_IRRIGATION], "confidence": "generic"}
-    for step in schedule:
+    steps = schedule["steps"]
+    result = {"available": True, "crop": crop, "status": "none",
+              "late_sown": any("late_sown" in step for step in steps) and _late_sown(planted),
+              "source": schedule["source"], "confidence": "generic"}
+    for step in steps:
         opens, closes = _window(step, planted)
         if today > closes:
             continue
