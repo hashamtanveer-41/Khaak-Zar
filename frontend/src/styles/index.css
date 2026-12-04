@@ -1602,65 +1602,6 @@ form .form-grid + .button {
   box-shadow: 0 7px 25px #102b232c;
 }
 
-.deploy-note {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: #0b231b66;
-  backdrop-filter: blur(2px);
-}
-.deploy-note-card {
-  position: relative;
-  max-width: 440px;
-  width: 100%;
-  background: #fff;
-  border: 1px solid #d6e7dd;
-  border-radius: 14px;
-  padding: 22px 24px 24px;
-  box-shadow: 0 18px 50px #0b231b33;
-}
-.deploy-note-close {
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-end: 12px;
-  display: inline-flex;
-  padding: 5px;
-  border-radius: 8px;
-  color: #5a6d63;
-}
-.deploy-note-close:hover {
-  background: #eef4f0;
-  color: #1f3a2d;
-}
-.deploy-note-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #fdf1dc;
-  color: #b7791f;
-}
-.deploy-note-card h2 {
-  margin: 12px 0 8px;
-  font-size: 18px;
-  color: #1f3a2d;
-}
-.deploy-note-card p {
-  margin: 0 0 10px;
-  color: #3c5347;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.deploy-note-card p:last-child {
-  margin-bottom: 0;
-}
-
 @media (min-width: 1500px) {
   .map-grid,
   .geo-canvas {
@@ -1993,27 +1934,152 @@ form .form-grid + .button {
   margin-block-start: 0.35rem;
 }
 
-/* Demo login gate (admin / admin) shown before the workspace loads. */
+/* Login: intro and interactive tour on one side, sign-in on the other (demo gate admin / admin). */
 .login-screen {
-  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+  background: #f4f8f6;
+}
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 44px clamp(28px, 5vw, 72px);
+  color: #d6e6dd;
+  background:
+    radial-gradient(circle at 85% 12%, #1f6b4a55 0, transparent 42%),
+    linear-gradient(160deg, #0f3d2b 0%, #10492f 50%, #0b2f22 100%);
+  border-start-end-radius: 32px;
+  border-end-end-radius: 32px;
+}
+.login-intro h2 {
+  margin: 10px 0 0;
+  max-width: 30ch;
+  color: #f3faf6;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+.login-lede {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b9d1c4;
+}
+.login-tour {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.9fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin-top: 6px;
+}
+.login-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.login-steps button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  text-align: start;
+  color: inherit;
+  border: 1px solid #ffffff14;
+  border-radius: 14px;
+  background: #ffffff08;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease;
+}
+.login-steps button:hover {
+  background: #ffffff12;
+}
+.login-steps button.active {
+  border-color: #74e6a966;
+  background: #1f5a40;
+  transform: translateX(4px);
+}
+[dir="rtl"] .login-steps button.active {
+  transform: translateX(-4px);
+}
+.login-step-icon {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  color: #9af0b9;
+  background: #ffffff10;
+}
+.login-steps strong {
+  display: block;
+  color: #f3faf6;
+  font-size: 13px;
+  font-weight: 650;
+}
+.login-steps small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #a9c4b6;
+}
+.login-steps button:not(.active) small {
+  display: none;
+}
+.login-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.login-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #ffffff1c;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: #cfe3d8;
+}
+.login-panel {
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: linear-gradient(160deg, #0f3d2b 0%, #10492f 45%, #0b2f22 100%);
+  padding: 32px 24px;
 }
 .login-card {
   width: min(380px, 100%);
   display: grid;
   gap: 12px;
+  padding: 30px 28px;
   background: #fff;
-  border-radius: 14px;
-  padding: 28px 26px;
-  box-shadow: 0 18px 50px #00000030;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px #0b2f2214;
+}
+.login-badge {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--action);
+  background: var(--light);
 }
 .login-card h1 {
-  margin: 8px 0 0;
-  font-size: 20px;
-  font-weight: 700;
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 750;
   color: #103c2b;
 }
 .login-sub {
@@ -2030,14 +2096,15 @@ form .form-grid + .button {
 }
 .login-card input {
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 10px;
   padding: 9px 10px;
-  min-height: 40px;
+  min-height: 42px;
   font-size: 13px;
 }
 .login-card .button.primary {
   margin-top: 4px;
   min-height: 42px;
+  border-radius: 10px;
 }
 .login-error {
   color: #b42318;
@@ -2046,11 +2113,205 @@ form .form-grid + .button {
 .login-hint {
   margin-top: 2px;
   padding: 9px 11px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #eef6f1;
   color: #2e4439;
   font-size: 12px;
   text-align: center;
+}
+
+/* Tour scene: one illustration per step, cross-faded. */
+.login-scene {
+  width: 100%;
+  height: auto;
+}
+.scene-ground {
+  fill: #ffffff08;
+  stroke: #ffffff1a;
+}
+.scene-layer {
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: 160px 110px;
+  transition:
+    opacity 450ms ease,
+    transform 450ms ease;
+}
+.login-scene[data-step="0"] .scene-map,
+.login-scene[data-step="1"] .scene-sky,
+.login-scene[data-step="2"] .scene-water,
+.login-scene[data-step="3"] .scene-chat {
+  opacity: 1;
+  transform: none;
+}
+.scene-grid {
+  stroke: #ffffff10;
+}
+.scene-boundary {
+  fill: #74e6a922;
+  stroke: #74e6a9;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 640;
+  stroke-dashoffset: 640;
+}
+.login-scene[data-step="0"] .scene-boundary {
+  animation: scene-draw 1.8s ease forwards;
+}
+.scene-vertex {
+  fill: #0f3d2b;
+  stroke: #9af0b9;
+  stroke-width: 2;
+  opacity: 0;
+}
+.login-scene[data-step="0"] .scene-vertex {
+  animation: scene-pop 300ms ease forwards;
+}
+.scene-sun {
+  fill: #f6c453;
+  stroke: #f6c453;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 112px 84px;
+  animation: scene-spin 14s linear infinite;
+}
+.scene-cloud {
+  fill: #e8f1ec;
+}
+.scene-rain {
+  stroke: #7cc8f0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: scene-rain 1s linear infinite;
+}
+.scene-soil {
+  fill: #5b4632;
+}
+.scene-level {
+  fill: #3fa3d8aa;
+  transform-origin: 160px 192px;
+  animation: scene-level 4s ease-in-out infinite;
+}
+.scene-plant {
+  fill: #74e6a9;
+  stroke: #74e6a9;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.scene-roots {
+  fill: none;
+  stroke: #d8b98a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.scene-phone {
+  fill: #0b2f22;
+  stroke: #ffffff30;
+  stroke-width: 2;
+}
+.scene-bubble {
+  fill: #e8f1ec;
+  opacity: 0;
+}
+.scene-bubble.own {
+  fill: #74e6a9;
+}
+.login-scene[data-step="3"] .scene-bubble {
+  animation: scene-pop 350ms ease forwards;
+}
+.login-scene[data-step="3"] .b2 {
+  animation-delay: 0.5s;
+}
+.login-scene[data-step="3"] .b3 {
+  animation-delay: 1s;
+}
+.scene-typing {
+  fill: #a9c4b6;
+  animation: scene-typing 1.2s ease-in-out infinite;
+}
+@keyframes scene-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes scene-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scene-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scene-rain {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes scene-level {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(0.8);
+  }
+}
+@keyframes scene-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (max-width: 1100px) {
+  .login-tour {
+    grid-template-columns: 1fr;
+  }
+  .login-scene {
+    max-width: 340px;
+  }
+}
+@media (max-width: 860px) {
+  .login-screen {
+    grid-template-columns: 1fr;
+  }
+  .login-panel {
+    order: -1;
+  }
+  .login-intro {
+    border-radius: 28px 28px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-screen *,
+  .login-screen *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .scene-boundary {
+    stroke-dashoffset: 0;
+  }
+  .scene-vertex,
+  .scene-bubble {
+    opacity: 1;
+  }
 }
 
 /* Loading spinner shown beside every loading message. */
@@ -2067,10 +2328,15 @@ form .form-grid + .button {
   }
 }
 
-/* Sidebar: smooth curved edges and softer item pills. */
+/* Sidebar: smooth curved edges and softer item pills. It still scrolls on short screens,
+   but without a visible scrollbar, which looked broken inside the narrow rail. */
 .sidebar {
   border-start-end-radius: 22px;
   border-end-end-radius: 22px;
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 .nav-item {
   border-radius: 12px;
@@ -2079,8 +2345,9 @@ form .form-grid + .button {
     color 180ms ease;
 }
 
-/* Desktop: an icon rail that widens smoothly on hover or keyboard focus and slides over the page,
-   so the content never jumps. The mobile drawer (below 941px) keeps its own behaviour. */
+/* Desktop: an icon rail that widens smoothly to the full sidebar on hover (or keyboard focus) and
+   slides over the page, so the content never jumps. It resets to the rail as soon as the pointer
+   leaves; a mouse click must not hold it open, so only keyboard focus (:focus-visible) counts. The mobile drawer (below 941px) keeps its own behaviour. */
 @media (min-width: 941px) {
   .app-main {
     margin-inline-start: 72px;
@@ -2097,8 +2364,8 @@ form .form-grid + .button {
       box-shadow 320ms ease;
   }
   .sidebar:hover,
-  .sidebar:focus-within {
-    width: 236px;
+  .sidebar:has(:focus-visible) {
+    width: 231px;
     box-shadow: 0 0 36px #0b1f1840;
   }
   .sidebar
@@ -2106,7 +2373,7 @@ form .form-grid + .button {
     opacity: 0;
     transition: opacity 160ms ease;
   }
-  .sidebar:is(:hover, :focus-within)
+  .sidebar:is(:hover, :has(:focus-visible))
     :is(.brand > span:last-child, .nav-caption, .nav-item span, .nav-item i, .department > div) {
     opacity: 1;
     transition-delay: 90ms;

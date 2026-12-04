@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle,
   Bell,
   Building2,
   Check,
@@ -28,6 +27,7 @@ import {
 } from "lucide-react";
 import type { Farmer, Field, Page, Point, Region } from "@/domain/data";
 import { Brand, Card, Chip, PageTitle, Spinner } from "@/components/ui";
+import { Login } from "@/features/login/Login";
 import { FarmMap } from "@/features/map/FarmMap";
 import { RegisterModal, type Registration } from "@/features/registration/RegisterModal";
 import { ServiceHealth } from "@/pages/ServiceHealth";
@@ -109,12 +109,6 @@ export default function App() {
   const [unlocked, setUnlocked] = useState(
     () => sessionStorage.getItem("aquaproof-demo-auth") === "1",
   );
-  const [deployNote, setDeployNote] = useState(
-    () => sessionStorage.getItem("aquaproof-deploy-note") !== "dismissed",
-  );
-  const [loginUser, setLoginUser] = useState("");
-  const [loginPass, setLoginPass] = useState("");
-  const [loginError, setLoginError] = useState("");
   const timeout = useRef<number>(undefined);
   const search = useRef<HTMLInputElement>(null);
   const field = fields.find((f) => f.id === fieldId);
@@ -327,55 +321,12 @@ export default function App() {
   }
   if (!unlocked) {
     return (
-      <div className="login-screen">
-        <form
-          className="login-card"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (loginUser.trim().toLowerCase() === "admin" && loginPass === "admin") {
-              sessionStorage.setItem("aquaproof-demo-auth", "1");
-              setLoginError("");
-              setUnlocked(true);
-            } else {
-              setLoginError("Invalid username or password.");
-            }
-          }}
-        >
-          <Brand />
-          <h1>Khaak-Zar Pakistan</h1>
-          <p className="login-sub">Agriculture Officer Workspace</p>
-          <label>
-            Username
-            <input
-              value={loginUser}
-              onChange={(e) => setLoginUser(e.target.value)}
-              autoComplete="username"
-              autoFocus
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={loginPass}
-              onChange={(e) => setLoginPass(e.target.value)}
-              autoComplete="current-password"
-            />
-          </label>
-          <button className="button primary" type="submit">
-            Sign in
-          </button>
-          {loginError && (
-            <span className="login-error" role="alert">
-              {loginError}
-            </span>
-          )}
-          <div className="login-hint">
-            Demo login — Username: <strong>admin</strong> &nbsp;·&nbsp; Password:{" "}
-            <strong>admin</strong>
-          </div>
-        </form>
-      </div>
+      <Login
+        onSignIn={() => {
+          sessionStorage.setItem("aquaproof-demo-auth", "1");
+          setUnlocked(true);
+        }}
+      />
     );
   }
   return (
@@ -838,35 +789,6 @@ export default function App() {
           close={() => setRegistration(undefined)}
           save={saveRegistration}
         />
-      )}
-      {deployNote && (
-        <div className="deploy-note" role="dialog" aria-labelledby="deploy-note-title">
-          <div className="deploy-note-card">
-            <button
-              className="bare-button deploy-note-close"
-              onClick={() => {
-                sessionStorage.setItem("aquaproof-deploy-note", "dismissed");
-                setDeployNote(false);
-              }}
-              aria-label="Close note"
-            >
-              <X size={18} />
-            </button>
-            <span className="deploy-note-icon">
-              <AlertTriangle size={20} />
-            </span>
-            <h2 id="deploy-note-title">Before you start</h2>
-            <p>
-              On the <strong>deployed</strong> version, WhatsApp messaging and the Open-Meteo
-              weather API will not work. Render blocks Open-Meteo, and the WhatsApp gateway needs a
-              separate Render engine that costs about <strong>$25</strong>.
-            </p>
-            <p>
-              The software runs fully when you run it locally. If you want to test WhatsApp
-              compatibility, run the software locally.
-            </p>
-          </div>
-        </div>
       )}
       {toast && (
         <div className="toast" role="status">

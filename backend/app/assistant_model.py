@@ -114,7 +114,7 @@ def request_model(farmer_id, messages, usage, **shape):
                 ENDPOINT, headers={"Authorization": f"Bearer {key}"},
                 timeout=httpx.Timeout(14, connect=4),
                 json={
-                    "model": model, "messages": messages, "max_tokens": 450, "temperature": 0,
+                    "model": model, "messages": messages, "max_tokens": 2000, "temperature": 0,  # gpt-oss reasons before answering; Urdu replies are token-heavy
                     **shape,
                 },
             )
