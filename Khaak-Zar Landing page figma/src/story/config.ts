@@ -9,7 +9,7 @@
 export const DEMO_URL: string | null =
   import.meta.env.VITE_DASHBOARD_URL || (import.meta.env.DEV ? 'http://localhost:5173/app/' : '/app/')
 export const CONTACT_URL: string | null = null
-export const REPO_URL = 'https://github.com/hashamtanveer-41/AquaProof_Pakistan'
+export const REPO_URL = 'https://github.com/hashamtanveer-41/Khaak-Zar'
 export const GROUNDWATER_SOURCE = 'https://www.worldbank.org/en/news/feature/2021/03/25/managing-groundwater-resources-in-pakistan-indus-basin'
 
 /** All values below are illustrative sample data, not live readings. */
