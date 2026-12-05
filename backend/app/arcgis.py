@@ -23,6 +23,7 @@ TILE_SERVICES = {
     "vector": "https://basemaps-api.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer",
 }
 ASSET_PREFIX = "/api/map/basemap-assets"
+IMAGERY_MAX_ZOOM = 18
 _assets = httpx.Client(timeout=httpx.Timeout(12, connect=5), follow_redirects=False)
 PAKISTAN = ("PAK", "PK")
 router = APIRouter(prefix="/api/map", tags=["GIS"])
@@ -115,6 +116,9 @@ def server_style(style, key):
         suffix = ".pbf" if kind == "vector" else ""
         source.pop("url")
         source["tiles"] = [f"{ASSET_PREFIX}/{kind}/{{z}}/{{y}}/{{x}}{suffix}"]
+        if kind == "image":
+            # World Imagery stops at level 18 over much of rural Pakistan; the map enlarges level 18 beyond it.
+            source["maxzoom"] = min(source.get("maxzoom", IMAGERY_MAX_ZOOM), IMAGERY_MAX_ZOOM)
     if "glyphs" in data:
         data["glyphs"] = f"{ASSET_PREFIX}/fonts/{{fontstack}}/{{range}}.pbf"
     if "sprite" in data:

@@ -93,7 +93,7 @@ class HttpIntegrationTests(TestCase):
     def test_arcgis_server_style_removes_the_provider_key(self):
         tile_service = arcgis.TILE_SERVICES["image"]
         data = {"version": 8, "layers": [{"id": "imagery"}], "sources": {"esri": {
-            "type": "raster", "url": tile_service, "tiles": [tile_service + "/tile/{z}/{y}/{x}?token=fixture-only"],
+            "type": "raster", "url": tile_service, "maxzoom": 23, "tiles": [tile_service + "/tile/{z}/{y}/{x}?token=fixture-only"],
         }}}
         with (
             patch.dict(os.environ, {"ARCGIS_API_KEY": "fixture-only", "ARCGIS_SERVER_BASEMAPS": "1"}, clear=True),
@@ -105,6 +105,7 @@ class HttpIntegrationTests(TestCase):
             self.assertFalse(config["digitization_authorized"])
             style = arcgis.basemap_style("satellite")
             self.assertEqual(style["sources"]["esri"]["tiles"], ["/api/map/basemap-assets/image/{z}/{y}/{x}"])
+            self.assertEqual(style["sources"]["esri"]["maxzoom"], 18)
             self.assertNotIn("fixture-only", str(style))
         arcgis.server_style.cache_clear()
 

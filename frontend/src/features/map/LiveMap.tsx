@@ -210,8 +210,10 @@ export default function LiveMap({
       instance.setStyle(rasterStyle, { diff: false });
     };
     const styleTimeout = window.setTimeout(useStreetTiles, 8000);
-    instance.on("error", () => {
+    instance.on("error", (event) => {
       if (arcgis.current) {
+        // One missing ArcGIS tile leaves its parent tile in place; only a style failure needs the fallback.
+        if ("tile" in event && event.tile) return;
         setError("ArcGIS map resources are unavailable. The open street basemap is active.");
         setArcgisFailed(true);
         return;
