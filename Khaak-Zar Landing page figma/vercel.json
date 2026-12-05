@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build && cd ../frontend && npx -y pnpm@10.34.3 install --frozen-lockfile && npx -y pnpm@10.34.3 build && cp -r dist/app \"../Khaak-Zar Landing page figma/dist/app\"",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://aquaproof-pakistan.onrender.com/api/:path*"
+    },
+    {
+      "source": "/openmeteo/:path*",
+      "destination": "https://api.open-meteo.com/:path*"
+    },
+    {
+      "source": "/openmeteo-geocoding/:path*",
+      "destination": "https://geocoding-api.open-meteo.com/:path*"
+    },
+    {
+      "source": "/app",
+      "destination": "/app/index.html"
+    },
+    {
+      "source": "/app/(.*)",
+      "destination": "/app/index.html"
+    }
+  ]
+}

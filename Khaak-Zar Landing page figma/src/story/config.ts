@@ -1,12 +1,13 @@
 /**
  * Story configuration for the Khaak-Zar Pakistan landing page.
  *
- * DEMO_URL: the officer dashboard. It ships on the same site under /app/; in local
- * development it runs on its own dev server.
+ * DEMO_URL: the officer dashboard. Set VITE_DASHBOARD_URL when the landing page is deployed
+ * on its own; otherwise it is the same site's /app/ (local development: its own dev server).
  *
  * CONTACT_URL: optional mailto: or web link for the team. Hidden while null.
  */
-export const DEMO_URL: string | null = import.meta.env.DEV ? 'http://localhost:5173/app/' : '/app/'
+export const DEMO_URL: string | null =
+  import.meta.env.VITE_DASHBOARD_URL || (import.meta.env.DEV ? 'http://localhost:5173/app/' : '/app/')
 export const CONTACT_URL: string | null = null
 export const REPO_URL = 'https://github.com/hashamtanveer-41/AquaProof_Pakistan'
 export const GROUNDWATER_SOURCE = 'https://www.worldbank.org/en/news/feature/2021/03/25/managing-groundwater-resources-in-pakistan-indus-basin'
