@@ -247,3 +247,9 @@ Use HTTPS and a government identity-aware gateway that accounts for individual o
 ## License
 
 Khaak-Zar is released under the [MIT License](LICENSE). The crop and irrigation model is adapted from the PI-Advisor project (MIT) and FAO-56 / CROPWAT published methods; see [scientific rules](backend/app/science/CLAUDE.md) and `backend/app/science/PI-Advisor-LICENSE.txt` for attribution. Third-party data and map providers (OpenWeather, Open-Meteo, NASA POWER, ArcGIS, Groq, WAHA) remain under their own terms.
+
+## Database Systems coursework
+
+The officer dashboard includes **Database Reports** in the workspace navigation and header, with 13 read-only SQL reports and visible query text, live schema and ER relationship inspection, plus views, triggers, routines and indexes. Open `/app/?page=database-reports` directly. This page requires the verified officer session, so enable officer login and configure the password hash and signing secret as described above.
+
+Migration 014 adds five security-invoker views, a field change audit table and trigger, a registration procedure and an archive function. Database reports distinguish recorded irrigation plan revisions from actual water use. The coursework schema, EER analysis, normalization, isolated seed script and transaction/index demonstrations are in [docs/semester/README.md](docs/semester/README.md).

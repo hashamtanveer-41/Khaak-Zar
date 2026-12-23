@@ -1,5 +1,21 @@
 # Khaak-Zar verification report
 
+## Database Systems coursework verification (23 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Database migrations | All 14 SQL migration files executed on an isolated PostgreSQL 19/PGlite 0.6.4 instance with PostGIS 3.7. The final audit RLS and reader-role privilege restrictions were applied and tested in the isolated QA database. |
+| Backend | 85 tests passed, including all five PostGIS integration tests with the isolated socket connection. Direct RLS and role checks denied access to the reporting views and audit relation for the farmer reader. The authenticated report catalog rejected unauthorized users and all 13 reports returned results. |
+| Coursework fixtures | All 14 application relations contained at least 12 records. All 13 report queries executed. The transaction demonstration returned zero field and season records after rollback. The index comparison and observed plans are documented in [docs/semester/README.md](docs/semester/README.md). |
+| Browser | Headless Edge passed connected desktop and mobile workflows, registration, boundary persistence, exports and administration, including report selection, SQL expansion and mobile report overflow check. |
+| Frontend | Format check, TypeScript and Vite production build passed. Vite reported the existing large map chunk warning. |
+
+The QA database was isolated and backed by a PostgreSQL WASM socket. Browser setup used an authenticated test session with provider health and background WhatsApp disabled. Native PostgreSQL deployment and live external provider round trips remain unverified in this run.
+
+The subsequent Chrome preview check verified the direct Database Reports link, all 13 query options and visible SQL, 14 live schema entities, primary and foreign keys, five views, two routines, two triggers, 34 indexes and mobile layout. Catalog metadata came from the isolated database through the new officer-only schema endpoint. The Chrome test used its own browser session.
+
+## Earlier verification
+
 Run on 25 November 2026 with Python 3.12, PostgreSQL 18.4, PostGIS 3.7.0, Node.js 24, and headless Microsoft Edge. Test databases and synthetic farm records were isolated. One authorized WhatsApp test send was made. The provider notification queue was untouched.
 
 | Check | Result |

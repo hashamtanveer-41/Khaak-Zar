@@ -39,3 +39,13 @@ Both officer dashboards returned HTTP 200 for place and coordinate forecasts, re
 Officer API clients use `POST /api/auth/sign-in` to obtain the same-site session cookie and `POST /api/auth/sign-out` to clear it.
 
 The permanent field deletion endpoint removes linked records from Khaak-Zar's live database. The WAHA service and handset copies keep their own message history. Khaak-Zar access logging omits API paths and query strings from the current FastAPI and Nginx configuration.
+
+## Database report API
+
+| Endpoint | Contract |
+| --- | --- |
+| GET /api/database-reports | Allowlisted report IDs, titles and relational concepts. Requires the verified officer session. |
+| GET /api/database-reports/{report_id} | Actual SQL, ordered column names, up to 500 rows, and a truncation indicator. Unknown IDs return 404. Queries run read-only with a statement timeout. |
+| GET /api/database-reports/schema | Officer-only, read-only application schema metadata, including columns, constraints, views, routines, triggers and indexes. |
+
+Reports use stored PostgreSQL/PostGIS records and require no provider credentials or external API calls. The irrigation summary reports plan decisions rather than confirmed completed irrigation.
