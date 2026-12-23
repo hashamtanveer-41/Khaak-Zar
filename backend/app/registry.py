@@ -222,12 +222,9 @@ def register(registration: Registration):
                 return {"farmer": farmer, "field": None}
             field_id = f"AP-{uuid4().hex}"
             connection.execute(
-                """INSERT INTO fields (id, farmer_id, name, soil, source, boundary)
-                   VALUES (%s, %s, %s, %s, %s, ST_GeomFromGeoJSON(%s))""",
-                (field_id, farmer["id"], field.name, field.soil, field.source, field.boundary.model_dump_json()),
-            )
-            connection.execute(
-                "INSERT INTO crop_seasons (field_id, crop) VALUES (%s, %s)", (field_id, field.crop)
+                "CALL register_field_with_season(%s, %s, %s, %s, %s, %s, %s)",
+                (field_id, farmer["id"], field.name, field.soil, field.source,
+                 field.boundary.model_dump_json(), field.crop),
             )
             return {"farmer": farmer, "field": field_by_id(connection, field_id)}
     except CheckViolation as error:
@@ -263,8 +260,7 @@ def update_boundary(field_id: str, boundary: Boundary):
 def archive_field(field_id: str):
     with connect() as connection:
         return require(connection.execute(
-            """UPDATE fields SET archived_at = COALESCE(archived_at, now())
-               WHERE id = %s RETURNING id""", (field_id,),
+            "SELECT id FROM archive_registered_field(%s)", (field_id,),
         ).fetchone(), "Field")
 
 
