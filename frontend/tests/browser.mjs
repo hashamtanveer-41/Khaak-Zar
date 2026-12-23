@@ -19,6 +19,8 @@ const context = await browser.newContext({
   viewport: { width: 1440, height: 920 },
   acceptDownloads: true,
 });
+// Skip the introductory screen; the test exercises the actual server-verified officer session.
+await context.addInitScript(() => sessionStorage.setItem("aquaproof-demo-auth", "1"));
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
@@ -141,6 +143,19 @@ try {
     await page.getByRole("heading", { name }).waitFor();
     await page.getByText("ESTIMATED AREA", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Discard changes" }).click();
+    await page.getByRole("button", { name: "Database Reports", exact: true }).click();
+    await page.getByRole("heading", { name: "Database Reports", exact: true }).waitFor();
+    await page.mouse.move(800, 120);
+    await page.getByRole("button", { name: /Cultivated area by district/ }).click();
+    await page.getByRole("heading", { name: "Cultivated area by district" }).waitFor();
+    await page.locator("pre").filter({ hasText: "GROUP BY region, district" }).waitFor();
+    await page.getByRole("table").waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      true,
+    );
+    await page.setViewportSize({ width: 1440, height: 920 });
     const assistant = await page.request
       .get(base + "/api/assistant/status")
       .then((response) => response.json());
@@ -207,11 +222,12 @@ try {
       }
     });
     await page.getByRole("button", { name: "Settings", exact: true }).first().click();
+    // Leave the expanded hover rail before interacting with the settings content.
+    await page.mouse.move(800, 120);
     await page.getByRole("heading", { name: "External service status" }).waitFor();
     await page.getByText("Linked sending phone +923000000001", { exact: true }).waitFor();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Unlink sending phone", exact: true }).click();
-    await page.getByRole("button", { name: "Link sending phone", exact: true }).click();
     await page.getByRole("img", { name: "WhatsApp pairing QR code" }).waitFor();
     assert.equal(unlinkConfirmed, true);
   }
