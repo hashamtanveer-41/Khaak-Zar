@@ -65,6 +65,26 @@ class HttpIntegrationTests(TestCase):
             self.assertEqual(client.post("/api/auth/sign-out").status_code, 200)
             self.assertEqual(client.get("/api/admin/services").status_code, 401)
 
+    def test_database_reports_require_verified_officer_even_in_open_workspace(self):
+        password = "synthetic coursework test"
+        with patch.dict(os.environ, {
+            "AQUAPROOF_REQUIRE_LOGIN": "0",
+            "AQUAPROOF_OFFICER_PASSWORD_HASH": officer_auth.password_hash(password),
+            "AQUAPROOF_SESSION_SECRET": "s" * 40,
+        }, clear=True):
+            client = TestClient(app)
+            path = "/api/database-reports"
+            self.assertEqual(client.get(path).status_code, 401)
+            self.assertEqual(client.get(path + "/district-area").status_code, 401)
+            self.assertEqual(client.get(path + "/schema").status_code, 401)
+            self.assertEqual(client.post("/api/auth/sign-in", json={"password": password}).status_code, 200)
+            catalog = client.get(path)
+            self.assertEqual(catalog.status_code, 200)
+            self.assertGreaterEqual(len(catalog.json()), 10)
+            self.assertEqual(client.get(path + "/arbitrary-query").status_code, 404)
+            self.assertEqual(client.post("/api/auth/sign-out").status_code, 200)
+            self.assertEqual(client.get(path).status_code, 401)
+
     def test_pakistan_geocode_and_browser_private_key_boundary(self):
         data = {"candidates": [
             {"address": "Multan", "location": {"x": 71.5, "y": 30.2}, "attributes": {"Country": "PAK"}},

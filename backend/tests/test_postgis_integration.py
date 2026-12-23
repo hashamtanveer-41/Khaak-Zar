@@ -36,6 +36,7 @@ class PostgisTests(TestCase):
         self.assertTrue(urlsplit(DATABASE).path.startswith("/aquaproof_test"), "Use a dedicated QA database")
         password = "synthetic PostGIS test"
         env = patch.dict(os.environ, {"DATABASE_URL": DATABASE,
+                                      "AQUAPROOF_REQUIRE_LOGIN": "1",
                                       "AQUAPROOF_OFFICER_PASSWORD_HASH": officer_auth.password_hash(password),
                                       "AQUAPROOF_SESSION_SECRET": uuid4().hex,
                                       "ASSISTANT_ENABLED": "1", "AQUAPROOF_BACKGROUND_WHATSAPP": "0"})
@@ -62,7 +63,7 @@ class PostgisTests(TestCase):
         migrate()
         with connect() as conn:
             self.assertTrue(conn.execute("SELECT PostGIS_Version() AS version").fetchone()["version"])
-            self.assertEqual(conn.execute("SELECT COUNT(*) AS count FROM schema_migrations").fetchone()["count"], 13)
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS count FROM schema_migrations").fetchone()["count"], 14)
         response = self.register("Test A", 71.5)
         field = response["field"]
         self.assertGreater(field["acres"], 0)
@@ -81,6 +82,35 @@ class PostgisTests(TestCase):
         self.assertEqual(crop["regional_reference"]["label"], "Rabi wheat")
         self.assertEqual(self.client.delete(endpoint).status_code, 200)
         self.assertEqual(self.client.get(endpoint).status_code, 404)
+
+    def test_database_reports_and_field_change_audit(self):
+        saved = self.register("Report QA", 71.8)
+        field_id = saved["field"]["id"]
+        endpoint = "/api/fields/" + field_id
+        boundary = {"type": "Polygon", "coordinates": [[[71.8, 30], [71.802, 30],
+                     [71.801, 30.001], [71.8, 30]]]}
+        self.assertEqual(self.client.patch(endpoint, json=boundary).status_code, 200)
+        self.assertEqual(self.client.delete(endpoint).status_code, 200)
+        self.assertEqual(self.client.delete(endpoint).status_code, 200)
+        with connect() as conn:
+            actions = conn.execute(
+                "SELECT action FROM field_change_audit WHERE field_id=%s ORDER BY id", (field_id,)
+            ).fetchall()
+            self.assertEqual([row["action"] for row in actions], ["boundary_updated", "archived"])
+        reports = self.client.get("/api/database-reports").json()
+        for report in reports:
+            response = self.client.get("/api/database-reports/" + report["id"])
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertTrue(response.json()["columns"])
+            self.assertIn("LIMIT 501", response.json()["sql"])
+        metadata = self.client.get("/api/database-reports/schema")
+        self.assertEqual(metadata.status_code, 200, metadata.text)
+        schema = metadata.json()
+        self.assertEqual(len({column["table_name"] for column in schema["columns"]}), 14)
+        self.assertEqual(len(schema["views"]), 5)
+        self.assertEqual(len(schema["routines"]), 2)
+        self.assertEqual(len(schema["triggers"]), 2)
+        self.assertTrue(any(item["kind"] == "f" for item in schema["constraints"]))
 
     def test_permanent_deletion_removes_field_history_and_preserves_owner(self):
         saved = self.register("Delete QA", 72)
@@ -145,6 +175,10 @@ class PostgisTests(TestCase):
         with farmer_scope(a) as conn:
             self.assertEqual(conn.execute("SELECT id FROM fields").fetchall(), [{"id": field_a}])
             self.assertEqual(conn.execute("SELECT field_id FROM crop_seasons").fetchall(), [{"field_id": field_a}])
+            for relation in ("v_active_fields", "v_farmer_summary", "field_change_audit"):
+                self.assertFalse(conn.execute(
+                    "SELECT has_table_privilege(current_user, %s, 'SELECT') AS allowed", (relation,)
+                ).fetchone()["allowed"])
         with self.assertRaises(HTTPException):
             farm_profile(a, field_b)
         with self.assertRaises(HTTPException):
