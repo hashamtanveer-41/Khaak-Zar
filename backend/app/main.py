@@ -18,6 +18,7 @@ from .assistant_jobs import process_one, schedule
 from .assistant_whatsapp import deliver as assistant_delivery
 from .assistant_whatsapp import webhooks, worker_enabled
 from .database import connect
+from .database_reports import router as reports_router
 from .registry import router as registry_router
 from .science.routes import locations
 from .science.routes import router as science_router
@@ -61,6 +62,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Khaak-Zar Pakistan API", lifespan=lifespan)
 app.include_router(registry_router)
+app.include_router(reports_router)
 app.include_router(science_router)
 app.include_router(locations)
 app.include_router(assistant_router)
