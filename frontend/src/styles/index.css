@@ -2390,3 +2390,234 @@ form .form-grid + .button {
     animation-duration: 2.4s;
   }
 }
+
+.database-report-table {
+  overflow-x: auto;
+}
+.database-report-table table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.database-report-table th,
+.database-report-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8e0;
+  white-space: nowrap;
+}
+.database-report-table th {
+  text-transform: capitalize;
+  font-weight: 600;
+  background: #f3f6f2;
+}
+.database-report-sql {
+  margin-top: 16px;
+}
+.database-report-sql summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.database-report-sql pre {
+  padding: 16px;
+  overflow-x: auto;
+  background: #f3f6f2;
+  border-radius: 8px;
+  white-space: pre;
+  font-size: 13px;
+}
+
+.database-report-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--light);
+  color: var(--green);
+  border: 1px solid #c7e4d0;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.database-section-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.database-section-tabs button,
+.database-query-buttons button,
+.database-entity-list button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px;
+  background: #fff;
+  text-align: start;
+}
+.database-section-tabs strong,
+.database-query-buttons strong {
+  display: block;
+  font-weight: 700;
+}
+.database-section-tabs small,
+.database-query-buttons small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 11px;
+}
+.database-section-tabs .selected,
+.database-query-buttons .selected,
+.database-entity-list .selected {
+  color: var(--green);
+  background: var(--light);
+  border-color: #82c89b;
+}
+.database-query-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 285px) minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+.database-query-buttons {
+  display: grid;
+  gap: 7px;
+}
+.database-query-select {
+  display: none;
+}
+.database-query-result {
+  min-width: 0;
+}
+.database-query-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.database-entity-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.database-entity-list button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-family: monospace;
+}
+.database-er-model {
+  display: grid;
+  gap: 10px;
+}
+.database-er-model > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.database-er-model code {
+  border: 1px solid #82c89b;
+  background: var(--light);
+  color: var(--green);
+  border-radius: 7px;
+  padding: 9px 11px;
+  overflow-wrap: anywhere;
+}
+.database-er-model span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.database-subheading {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+.database-constraint,
+.database-relationship-list > div,
+.database-object summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.database-object summary {
+  cursor: pointer;
+}
+.database-object summary span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.database-object pre {
+  overflow-x: auto;
+  margin-top: 8px;
+  padding: 12px;
+  background: #f3f6f2;
+  border-radius: 7px;
+  white-space: pre;
+}
+.database-constraint code,
+.database-relationship-list code {
+  overflow-wrap: anywhere;
+}
+.database-concept-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.database-concept-grid > div,
+.database-eer {
+  background: #f7faf8;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.database-concept-grid h3 {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.database-concept-grid p,
+.database-eer p {
+  color: var(--muted);
+}
+.database-eer {
+  margin-top: 12px;
+}
+.database-eer > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 10px;
+}
+.database-eer-subtypes {
+  display: flex;
+  gap: 10px;
+}
+.database-eer > div > span:first-child,
+.database-eer-subtypes span {
+  background: #fff;
+  border: 1px solid #82c89b;
+  border-radius: 5px;
+  padding: 7px 12px;
+}
+@media (max-width: 940px) {
+  .database-query-layout,
+  .database-concept-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .database-query-buttons {
+    display: none;
+  }
+  .database-query-select {
+    display: flex;
+  }
+}
+@media (max-width: 720px) {
+  .database-section-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .database-report-shortcut {
+    font-size: 10px;
+    padding: 6px;
+  }
+}
