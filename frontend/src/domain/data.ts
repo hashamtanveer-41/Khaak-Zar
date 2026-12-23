@@ -10,6 +10,7 @@ export type Page =
   | "weather"
   | "advisory"
   | "conversations"
+  | "database-reports"
   | "reports"
   | "settings";
 export type Farmer = {

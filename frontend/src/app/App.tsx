@@ -8,6 +8,7 @@ import {
   CircleHelp,
   ClipboardList,
   Command,
+  Database,
   Droplets,
   Globe2,
   LayoutDashboard,
@@ -51,6 +52,7 @@ const Weather = lazy(() => import("@/pages/Weather"));
 const FieldIntelligence = lazy(() => import("@/pages/FieldIntelligence"));
 const LiveAdvisory = lazy(() => import("@/pages/LiveAdvisory"));
 const WhatsAppConversations = lazy(() => import("@/pages/WhatsAppConversations"));
+const DatabaseReports = lazy(() => import("@/pages/DatabaseReports"));
 const FieldHistory = lazy(() => import("@/pages/FieldHistory"));
 
 const navigation = [
@@ -60,6 +62,7 @@ const navigation = [
       { id: "overview", label: "Overview Dashboard", icon: LayoutDashboard },
       { id: "map", label: "Farm Map", icon: MapIcon },
       { id: "registry", label: "Farmers Registry", icon: Users },
+      { id: "database-reports", label: "Database Reports", icon: Database },
       { id: "crops", label: "Crop Monitoring", icon: Sprout },
     ],
   },
@@ -82,7 +85,11 @@ const navigation = [
 ] as const;
 
 export default function App() {
-  const [page, setPage] = useState<Page>("map");
+  const [page, setPage] = useState<Page>(() =>
+    new URLSearchParams(window.location.search).get("page") === "database-reports"
+      ? "database-reports"
+      : "map",
+  );
   const [region, setRegion] = useState<Region>("");
   const [fields, setFields] = useState<Field[]>([]);
   const [farmers, setFarmers] = useState<Farmer[]>([]);
@@ -184,6 +191,10 @@ export default function App() {
   };
   const go = (next: Page) => {
     if (page !== next) {
+      const url = new URL(window.location.href);
+      if (next === "database-reports") url.searchParams.set("page", "database-reports");
+      else url.searchParams.delete("page");
+      window.history.replaceState(null, "", url);
       setMenu("");
       setDraft(null);
       setEditing(false);
@@ -399,6 +410,18 @@ export default function App() {
             <strong>{title}</strong>
           </div>
           <div className="top-actions">
+            {page !== "database-reports" && (
+              <a
+                className="database-report-shortcut"
+                href="?page=database-reports"
+                onClick={(event) => {
+                  event.preventDefault();
+                  go("database-reports");
+                }}
+              >
+                <Database size={16} /> Database Reports
+              </a>
+            )}
             <div className="top-search-wrap menu-anchor">
               <div className="top-search">
                 <Search size={16} />
@@ -720,6 +743,7 @@ export default function App() {
                   openMap={() => go("map")}
                 />
               )}
+              {page === "database-reports" && <DatabaseReports />}
               {page === "reports" && (
                 <FieldHistory
                   field={mapField}
