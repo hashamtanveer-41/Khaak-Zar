@@ -63,7 +63,7 @@ class PostgisTests(TestCase):
         migrate()
         with connect() as conn:
             self.assertTrue(conn.execute("SELECT PostGIS_Version() AS version").fetchone()["version"])
-            self.assertEqual(conn.execute("SELECT COUNT(*) AS count FROM schema_migrations").fetchone()["count"], 14)
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS count FROM schema_migrations").fetchone()["count"], 15)
         response = self.register("Test A", 71.5)
         field = response["field"]
         self.assertGreater(field["acres"], 0)
@@ -106,11 +106,95 @@ class PostgisTests(TestCase):
         metadata = self.client.get("/api/database-reports/schema")
         self.assertEqual(metadata.status_code, 200, metadata.text)
         schema = metadata.json()
-        self.assertEqual(len({column["table_name"] for column in schema["columns"]}), 14)
+        self.assertEqual(len({column["table_name"] for column in schema["columns"]}), 16)
         self.assertEqual(len(schema["views"]), 5)
-        self.assertEqual(len(schema["routines"]), 2)
-        self.assertEqual(len(schema["triggers"]), 2)
+        self.assertEqual(len(schema["routines"]), 5)
+        self.assertEqual(len(schema["triggers"]), 4)
         self.assertTrue(any(item["kind"] == "f" for item in schema["constraints"]))
+
+    def test_sql_query_log_labels_masks_and_excludes_itself(self):
+        path = "/api/database-reports"
+        self.client.post(path + "/query-log/clear")
+        self.assertEqual(self.client.get(path + "/district-area").status_code, 200)
+        entries = self.client.get(path + "/query-log").json()["entries"]
+        self.assertTrue(entries)
+        self.assertTrue(all(item["origin"].startswith("GET /api/database-reports") for item in entries))
+        self.assertTrue(any("LIMIT 501" in item["sql"] and item["kind"] == "SELECT" for item in entries))
+        self.assertFalse(any(item["origin"].endswith("/query-log") for item in entries))
+        self.assertTrue(all(isinstance(item["duration_ms"], float) and item["ok"] for item in entries))
+        long_literal = "x" * 80
+        with connect() as conn:
+            conn.execute("SELECT %s::text AS value, 'y' || repeat('z', 60) AS padded", (long_literal,))
+            conn.execute("SELECT '" + long_literal + "'")
+        every = self.client.get(path + "/query-log", params={"origin": "all", "limit": 300}).json()["entries"]
+        self.assertFalse(any(long_literal in item["sql"] for item in every))
+        self.assertEqual(self.client.get(path + "/query-log", params={"kind": "bogus"}).status_code, 422)
+        self.assertTrue(self.client.post(path + "/query-log/clear").json()["cleared"])
+        self.assertEqual(self.client.get(path + "/query-log").json()["entries"], [])
+
+    def test_stats_and_explain_are_read_only_and_allowlisted(self):
+        self.register("Stats QA", 72.2)
+        stats = self.client.get("/api/database-reports/stats").json()
+        self.assertEqual(len(stats["tables"]), 16)
+        by_name = {item["name"]: item for item in stats["tables"]}
+        self.assertGreaterEqual(by_name["fields"]["rows"], 1)
+        self.assertGreater(stats["database_bytes"], 0)
+        self.assertTrue(stats["indexes"])
+        reports = self.client.get("/api/database-reports").json()
+        self.assertGreaterEqual(len(reports), 16)
+        for report in reports:
+            response = self.client.get("/api/database-reports/" + report["id"] + "/explain")
+            self.assertEqual(response.status_code, 200, response.text)
+            plan = response.json()
+            self.assertTrue(plan["plan"])
+            self.assertIsNotNone(plan["execution_ms"])
+        self.assertEqual(self.client.get("/api/database-reports/nope/explain").status_code, 404)
+
+    def test_transaction_lab_always_rolls_back(self):
+        path = "/api/database-reports/transaction-lab"
+        empty = self.client.post(path)
+        self.assertEqual(empty.status_code, 200)
+        with connect() as conn:
+            before = conn.execute("SELECT (SELECT count(*) FROM fields) AS f, (SELECT count(*) FROM crop_seasons) AS c,"
+                                  " (SELECT count(*) FROM crop_season_audit) AS a").fetchone()
+        self.register("Lab QA", 72.4)
+        with connect() as conn:
+            before = conn.execute("SELECT (SELECT count(*) FROM fields) AS f, (SELECT count(*) FROM crop_seasons) AS c,"
+                                  " (SELECT count(*) FROM crop_season_audit) AS a").fetchone()
+        lab = self.client.post(path).json()
+        self.assertTrue(lab["available"])
+        titles = [step["kind"] for step in lab["steps"]]
+        self.assertEqual(titles, ["ok", "ok", "rollback", "ok", "error", "ok"])
+        self.assertIn("fields = 1, crop_seasons = 1, audit rows = 1", lab["steps"][1]["result"])
+        self.assertIn("fields = 0", lab["steps"][3]["result"])
+        self.assertIn("fields = 0", lab["steps"][5]["result"])
+        with connect() as conn:
+            after = conn.execute("SELECT (SELECT count(*) FROM fields) AS f, (SELECT count(*) FROM crop_seasons) AS c,"
+                                 " (SELECT count(*) FROM crop_season_audit) AS a").fetchone()
+        self.assertEqual(before, after)
+
+    def test_extra_triggers_functions_and_procedure(self):
+        saved = self.register("Extras QA", 72.6)
+        farmer_id, field_id = saved["farmer"]["id"], saved["field"]["id"]
+        with connect() as conn:
+            created = conn.execute("SELECT action FROM crop_season_audit WHERE field_id=%s", (field_id,)).fetchall()
+            self.assertEqual([row["action"] for row in created], ["season_created"])
+            conn.execute("UPDATE crop_seasons SET crop=crop WHERE field_id=%s", (field_id,))
+            conn.execute("UPDATE crop_seasons SET variety='QA variety' WHERE field_id=%s", (field_id,))
+            actions = [row["action"] for row in conn.execute(
+                "SELECT action FROM crop_season_audit WHERE field_id=%s ORDER BY id", (field_id,)).fetchall()]
+            self.assertEqual(actions, ["season_created", "season_changed"])
+            conn.execute("UPDATE farmers SET name='Renamed QA', village='New village' WHERE id=%s", (farmer_id,))
+            changes = conn.execute("SELECT attribute, new_value FROM farmer_location_audit WHERE farmer_id=%s",
+                                   (farmer_id,)).fetchall()
+            self.assertEqual([(row["attribute"], row["new_value"]) for row in changes], [("village", "New village")])
+            summary = conn.execute("SELECT * FROM field_summary(%s)", (field_id,)).fetchall()
+            self.assertEqual(len(summary), 1)
+            share = conn.execute("SELECT * FROM region_crop_share('Sindh')").fetchall()
+            self.assertTrue(share)
+            with self.assertRaises(Exception) as refused:
+                conn.execute("CALL prune_model_limits(interval '1 hour', 0)")
+            self.assertIn("younger than one day", str(refused.exception))
 
     def test_permanent_deletion_removes_field_history_and_preserves_owner(self):
         saved = self.register("Delete QA", 72)

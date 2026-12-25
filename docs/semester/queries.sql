@@ -106,3 +106,27 @@ SELECT f.id AS field_id, f.name AS field_name, a.action, a.recorded_at
 FROM field_change_audit a JOIN fields f ON f.id = a.field_id
 ORDER BY a.recorded_at DESC, a.id DESC
 LIMIT 501;
+
+-- above-average-window: Fields above their district's average area (window rewrite)
+-- Concepts: Window function AVG() OVER, subquery in FROM
+SELECT field_id, field_name, region, district, ROUND(acres::numeric, 2) AS acres
+FROM (
+    SELECT f.*, AVG(f.acres) OVER (PARTITION BY f.region, f.district) AS district_average
+    FROM v_active_fields f
+) ranked WHERE acres > district_average ORDER BY acres DESC, field_id
+LIMIT 501;
+
+-- crop-audit: Crop season history
+-- Concepts: JOIN, trigger-generated records
+SELECT f.id AS field_id, f.name AS field_name, a.action, a.crop, a.variety, a.planted, a.recorded_at
+FROM crop_season_audit a JOIN fields f ON f.id = a.field_id
+ORDER BY a.recorded_at DESC, a.id DESC
+LIMIT 501;
+
+-- location-audit: Registry location corrections
+-- Concepts: JOIN, COALESCE, trigger-generated records
+SELECT p.name AS farmer_name, a.attribute, COALESCE(a.old_value, '(empty)') AS old_value,
+       COALESCE(a.new_value, '(empty)') AS new_value, a.recorded_at
+FROM farmer_location_audit a JOIN farmers p ON p.id = a.farmer_id
+ORDER BY a.recorded_at DESC, a.id DESC
+LIMIT 501;

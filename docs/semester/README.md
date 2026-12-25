@@ -173,7 +173,7 @@ A configured field may use a canal, tubewell or both. The conceptual supertype W
 
 ## Relational schema and normalization
 
-PK indicates primary key; FK indicates foreign key; AK indicates alternate unique key. See migrations 001–014 for full types, nullability, checks and indexes.
+PK indicates primary key; FK indicates foreign key; AK indicates alternate unique key. See migrations 001–015 for full types, nullability, checks and indexes.
 
 | Relation | Key and significant dependencies |
 | --- | --- |
@@ -214,9 +214,26 @@ The corresponding retrieval patterns appear in the reports and registry.
 
 The additive migration [014_database_reports.sql](../../backend/migrations/014_database_reports.sql) creates five views, a field change audit relation and trigger, a field registration procedure, and an archive function. The existing WhatsApp phone-change trigger revokes verification. The application invokes both new routines through its normal registration and archive entry points. The registration transaction also includes creation of a new farmer when necessary.
 
-The officer's Database Reports page exposes 13 fixed SELECT queries from [database_reports.py](../../backend/app/database_reports.py), each showing the executed SQL and its relational concepts. The standalone [queries.sql](queries.sql) collection contains the same statements for course submission and direct SQL demonstration. Reports return up to 500 rows, require an authenticated officer session and use read-only database transactions. Planned irrigation volume is based on latest accepted or edited revisions, and represents proposed action.
+The officer's Database Reports page exposes 16 fixed SELECT queries from [database_reports.py](../../backend/app/database_reports.py), each showing the executed SQL and its relational concepts. The standalone [queries.sql](queries.sql) collection contains the same statements for course submission and direct SQL demonstration. Reports return up to 500 rows, require an authenticated officer session and use read-only database transactions. Planned irrigation volume is based on latest accepted or edited revisions, and represents proposed action.
 
 Use the demonstration script [coursework_demonstration.sql](../../backend/tests/fixtures/coursework_demonstration.sql) to inspect transaction rollback and actual query plans. Note that a sequential scan may be optimal with a tiny dataset. Compare estimated rows, actual rows, buffers and execution time; the forced index plan illustrates an alternative access path and does not establish a speed-up.
+
+### Additional database objects (migration 015)
+
+[015_database_extras.sql](../../backend/migrations/015_database_extras.sql) is additive and adds:
+
+- Tables `crop_season_audit` and `farmer_location_audit`, both cascading from their parent and protected by row level security.
+- Triggers `audit_crop_season_change` (season created, or crop, variety or planting date changed) and `audit_farmer_location_change` (region, district, tehsil or village changed). Updates that change nothing are not logged.
+- Functions `field_summary(field_id)` and `region_crop_share(region)` (window function share of acres), and procedure `prune_model_limits(older_than, INOUT deleted)` which refuses to delete buckets younger than one day.
+
+The database now has 16 application tables, 5 views, 5 routines and 4 audit or security triggers.
+
+### Further coursework documents
+
+- [optimization.md](optimization.md): benchmark at 30,000 fields, correlated subquery versus window function, index experiments.
+- [transactions.md](transactions.md): commit, rollback, savepoint, isolation, and the in-app Transaction Lab.
+- [user-guide.md](user-guide.md): the Database Reports tabs, including the Live SQL Log and the Performance tab.
+- [schema.sql](schema.sql): consolidated schema dump for reading.
 
 ### Observed query plans
 
@@ -231,10 +248,10 @@ The optimizer preferred the sequential scan because the small table fit in one p
 
 ## Isolated coursework dataset
 
-Create a fresh disposable PostGIS database named aquaproof_test_coursework and set DATABASE_URL to that database. Run migrations from backend with python -m app.database, then execute backend/tests/fixtures/coursework.sql in psql. It rejects other database names and a populated farmer table. The script loads at least 12 records into each of the 14 application tables, with an additional parcel for a farmer having multiple fields. The records are synthetic, reserved for isolated SQL coursework. Keep WhatsApp background jobs and service health disabled, and use direct SQL reports for this dataset. Never connect the live prediction or provider pipeline to it.
+Create a fresh disposable PostGIS database named aquaproof_test_coursework and set DATABASE_URL to that database. Run migrations from backend with python -m app.database, then execute backend/tests/fixtures/coursework.sql in psql. It rejects other database names and a populated farmer table. The script loads at least 12 records into each of the 14 original application tables (the two audit tables fill through their triggers, with at least 12 rows each), with an additional parcel for a farmer having multiple fields. The records are synthetic, reserved for isolated SQL coursework. Keep WhatsApp background jobs and service health disabled, and use direct SQL reports for this dataset. Never connect the live prediction or provider pipeline to it.
 
 For the real-data dashboard, configure officer sign-in as described in the root README and select Database Reports from the workspace navigation or the header. The direct page is `/app/?page=database-reports`. Run a report and discuss the visible SQL and result. The Schema & ER Design tab inspects actual columns, keys and foreign key relationships with normalization notes. Views, Triggers & Routines displays the actual stored object definitions and indexes.
 
 ## Presentation
 
-A 10-minute demonstration can cover the problem and diagram (2 minutes), normalization and keys (2 minutes), live reports and SQL (3 minutes), triggers and rollback/index plans (2 minutes), and limitations and contribution (1 minute). Each member should write their own one-page reflection covering their actual contributions and course learning.
+A 10-minute demonstration can cover the problem and diagram (2 minutes), normalization and keys (2 minutes), live reports and SQL (3 minutes), triggers and rollback/index plans (2 minutes), and limitations and contribution (1 minute). Each member should write their own one-page reflection covering their actual contributions and course learning (see [reflections-template.md](reflections-template.md)). A minute-by-minute plan is in [presentation.md](presentation.md).
