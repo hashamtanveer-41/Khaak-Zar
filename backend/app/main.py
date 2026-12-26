@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from psycopg import OperationalError
 
-from . import officer_auth, waha
+from . import officer_auth, query_log, waha
 from .arcgis import router as map_router
 from .assistant_api import router as assistant_router
 from .assistant_jobs import process_one, schedule
@@ -100,6 +100,15 @@ origins = [
     ).split(",")
     if origin.strip()
 ]
+@app.middleware("http")
+async def label_sql_origin(request: Request, call_next):
+    token = query_log.ORIGIN.set(query_log.origin_label(request.method, request.url.path))
+    try:
+        return await call_next(request)
+    finally:
+        query_log.ORIGIN.reset(token)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

@@ -4,6 +4,8 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
+from .query_log import LoggingCursor
+
 
 def connect():
     database_url = os.getenv("DATABASE_URL")
@@ -12,6 +14,7 @@ def connect():
     return psycopg.connect(
         database_url,
         row_factory=dict_row,
+        cursor_factory=LoggingCursor,
         connect_timeout=5,
     )
 

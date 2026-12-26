@@ -2,6 +2,7 @@
 import { Database, RefreshCw } from "lucide-react";
 import { Button, Card, Chip, Empty, PageTitle, Spinner } from "@/components/ui";
 import { request } from "@/domain/registry";
+import { Performance, SqlLog, TransactionLab } from "./DatabaseTools";
 
 type Report = { id: string; title: string; concepts: string };
 type ReportResult = {
@@ -28,7 +29,8 @@ type Schema = {
   routines: Definition[];
   triggers: Definition[];
 };
-type Section = "queries" | "schema" | "objects";
+type Section = "queries" | "schema" | "objects" | "log" | "performance" | "transactions";
+const SCHEMA_SECTIONS: Section[] = ["schema", "objects"];
 
 function QueryResult({ result }: { result: ReportResult }) {
   return (
@@ -322,7 +324,7 @@ export default function DatabaseReports() {
   }, [selected, version]);
 
   useEffect(() => {
-    if (section === "queries" || schema) return;
+    if (!SCHEMA_SECTIONS.includes(section) || schema) return;
     const controller = new AbortController();
     setSchemaError("");
     request<Schema>("/database-reports/schema", "GET", undefined, controller.signal)
@@ -340,7 +342,7 @@ export default function DatabaseReports() {
       <PageTitle
         eyebrow="RELATIONAL DATABASE"
         title="Database Reports"
-        description="Explore real SQL queries, relational design, database constraints and procedural SQL."
+        description="Explore real SQL queries, relational design, constraints, procedural SQL, query plans and live database activity."
       />
       <div className="database-section-tabs" aria-label="Database systems features">
         {(
@@ -352,6 +354,9 @@ export default function DatabaseReports() {
             },
             { id: "schema", title: "Schema & ER Design", note: "Entities, keys, relationships" },
             { id: "objects", title: "Views, Triggers & Routines", note: "Stored SQL and indexes" },
+            { id: "log", title: "Live SQL Log", note: "Queries the app ran" },
+            { id: "performance", title: "Performance", note: "Row counts, indexes, EXPLAIN" },
+            { id: "transactions", title: "Transaction Lab", note: "Commit and rollback demo" },
           ] as const
         ).map((tab) => (
           <button
@@ -419,6 +424,12 @@ export default function DatabaseReports() {
             {result && <QueryResult result={result} />}
           </div>
         </div>
+      ) : section === "log" ? (
+        <SqlLog />
+      ) : section === "performance" ? (
+        <Performance reports={reports} />
+      ) : section === "transactions" ? (
+        <TransactionLab />
       ) : schema ? (
         section === "schema" ? (
           <SchemaDesign schema={schema} />

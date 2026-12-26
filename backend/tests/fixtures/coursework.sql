@@ -54,6 +54,9 @@ BEGIN
                 CASE WHEN n%2=0 THEN 20 ELSE 0 END,0,'Coursework historical fixture','2026-12-01 00:00:00+00');
         UPDATE fields SET boundary=ST_MakeEnvelope(71+n*0.01,30,71+n*0.01+n*0.00015,30.001,4326) WHERE id=parcel;
     END LOOP;
+    -- Registry corrections: the migration 015 trigger records each changed location attribute.
+    UPDATE farmers SET district = district || ' (corrected)', village = village || ' (corrected)'
+    WHERE id LIKE 'COURSE-FARMER-%';
     CALL register_field_with_season('COURSE-FIELD-EXTRA','COURSE-FARMER-1','Second parcel','Loam','Canal',
           ST_AsGeoJSON(ST_MakeEnvelope(71.2,30,71.201,30.001,4326)),'Wheat');
 END;

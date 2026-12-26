@@ -77,6 +77,10 @@ class HttpIntegrationTests(TestCase):
             self.assertEqual(client.get(path).status_code, 401)
             self.assertEqual(client.get(path + "/district-area").status_code, 401)
             self.assertEqual(client.get(path + "/schema").status_code, 401)
+            for extra in ("/query-log", "/stats", "/district-area/explain"):
+                self.assertEqual(client.get(path + extra).status_code, 401, extra)
+            for extra in ("/query-log/clear", "/transaction-lab"):
+                self.assertEqual(client.post(path + extra).status_code, 401, extra)
             self.assertEqual(client.post("/api/auth/sign-in", json={"password": password}).status_code, 200)
             catalog = client.get(path)
             self.assertEqual(catalog.status_code, 200)
